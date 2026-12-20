@@ -1,0 +1,22 @@
+Status,Part,Role,Estimated_Price,URL
+On Hand,Arduino Nicla Vision (ABX00051),On-device AI camera board (STM32H7 + 2MP camera),Owned,https://store-usa.arduino.cc/products/nicla-vision
+On Hand,Adafruit Cool White LED Ring Light PCB (5138),5V 70mm constant tunnel lighting (2-wire),Owned,https://www.adafruit.com/product/5138
+On Hand,Adafruit Mini Push-Pull Solenoid (5V),Spring-return trapdoor gate actuator,Owned,https://www.adafruit.com/product/412
+On Hand,1.5W 5V Polycrystalline Solar Panel (Type-C),Off-grid solar charging input,Owned,
+On Hand,UltraLast 18650 3.7V 2600mAh Li-Ion Battery,Rechargeable main system battery cell,Owned,
+On Hand,Adafruit 4 x AA Battery Holder with Switch,6V motor power for 0.5 and 1.0 m/s test runs,Owned,https://www.adafruit.com/product/830
+Order (Amazon),IRF520 MOSFET Driver Module,3.3V-to-5V electronic switch for solenoid,~$6-8,https://www.amazon.com/dp/B09C1V9T7T
+Order (Amazon),1N4007 Flyback Diode (100-Pack),Soldered across solenoid leads to block voltage spikes,~$5.99,https://www.amazon.com/dp/B01AOX72D0
+Order (Amazon),TP4056 Type-C 5V 1A Charger Module,Solar charge controller and Li-ion protection board,~$6-8,https://www.amazon.com/dp/B07CZWDT8M
+Order (Amazon),18650 Single Battery Holder,Battery cradle with wire leads (B+/B-),~$6-7,https://www.amazon.com/dp/B0721Y3NDQ
+Order (Amazon),MT3608 DC-DC Step-Up Boost Converter (Optional),Holds steady 5.0V for crisp solenoid snap,~$6-8,https://www.amazon.com/dp/B089Y7NDCR
+Order (Amazon),Hatchbox White PLA 1.75mm Filament (1 kg),"Prints tunnel, chimney, trapdoor, spools and sleds",~$18-22,https://www.amazon.com/gp/product/B07PGY2JP1
+Order (Amazon),304 Stainless Steel 2mm Round Rod,Cut to 54mm for hinge pin and Z-linkage rod,~$7-9,https://www.amazon.com/dp/B07P85DNVM
+Order (Amazon),M2 / M2.5 / M3 Metric Screw and Nut Kit,Mounts Nicla Vision (M2) and solenoid (M3),~$10-16,https://www.amazon.com/s?k=M2+M2.5+M3+metric+screw+nut+assortment+kit
+Order (Amazon),BNTECHGO 22 AWG Silicone Wire (Red and Black),"Flexible leads for solar, power, ground and D0 signal",~$12-16,https://www.amazon.com/dp/B08GFLT4K3
+Order (Amazon),DC Gearbox TT Motor (3-6V 200 RPM),Drives 32mm and 64mm speed-calibration spools,~$6-8,https://www.amazon.com/dp/B0BR7S2TRY
+Order (Amazon),Berkley Trilene Clear Monofilament (10 lb),Low-visibility tow line for white specimen sleds,~$6-10,https://amazon.com/dp/B0036DS5GE
+Order (Specimens),Unmounted Dried Honeybees (Apis mellifera),60 safe pass-through trials (fits 44mm tunnel),~$6-10,
+Order (Specimens),Unmounted Dried Yellowjackets (Vespula pensylvanica),20 predator trials,~$11-20,
+Order (Specimens),Unmounted Dry-Preserved Paper Wasp (Polistes),20 predator trials (fold wings slightly to clear 44mm),~$11-18,https://www.bugsdirect.com/products/polistes-tenebricosus-spread
+Order (Specimens),Unmounted Dry-Preserved Hornet (Vespa analis 2-pk),20 predator trials (pair with 1:1 painted model if needed),~$27,https://www.bugsdirect.com/en-us/products/vespa-analis-spread

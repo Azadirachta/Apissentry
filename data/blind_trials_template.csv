@@ -1,0 +1,5 @@
+trial_id,species_true,sled_notches,speed_m_s,ambient_light,model_mode,predicted_class,confidence_pct,gate_triggered,reaction_time_ms,correct_outcome,battery_voltage_v,notes
+1,honeybee,1,0.2,normal_indoor,FOMO_AI,,,,,,,Example row - replace with trial data
+2,yellowjacket,2,0.5,normal_indoor,FOMO_AI,,,,,,,Example row - replace with trial data
+3,paper_wasp,3,0.5,bright,FOMO_AI,,,,,,,Example row - replace with trial data
+4,hornet,4,1.0,dim,FOMO_AI,,,,,,,Example row - replace with trial data

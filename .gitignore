@@ -1,0 +1,19 @@
+# Private signed science fair forms (keep addresses, phones and signatures off public GitHub)
+private_forms/
+*.pdf
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python scratch
+__pycache__/
+*.pyc
+.venv/
+
+# Arduino / OpenSCAD temp
+*.autosave
+*.backup
+build/

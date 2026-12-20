@@ -15,6 +15,7 @@ IMG_3D = os.path.join(IMG_DIR, "apissentry-3d-render.png")
 if not os.path.exists(IMG_3D):
     IMG_3D = os.path.join(IMG_DIR, "apissentry-assembly-diagram.png")
 IMG_ARCH = os.path.join(IMG_DIR, "system-architecture.png")
+IMG_WIRING = os.path.join(IMG_DIR, "apissentry-wiring-diagram.png")
 IMG_TEST = os.path.join(IMG_DIR, "test-track-and-matrix.png")
 
 NAVY = RGBColor(0x0F, 0x29, 0x5C)
@@ -294,10 +295,11 @@ def build_presentation():
 
     # --- SLIDE 6: SYSTEM ARCHITECTURE & WIRING ---
     s6 = prs.slides.add_slide(blank)
-    add_header(s6, "5. System Architecture & Electronics Wiring",
+    add_header(s6, "5. Complete Wiring & Pin-to-Pin Electronics Diagram",
                "Off-grid solar power + 3.3V-to-5V solenoid switching with flyback protection", 6)
-    if os.path.exists(IMG_ARCH):
-        s6.shapes.add_picture(IMG_ARCH, Inches(2.50), Inches(1.25), height=Inches(4.32))
+    wiring_img = IMG_WIRING if os.path.exists(IMG_WIRING) else IMG_ARCH
+    if os.path.exists(wiring_img):
+        s6.shapes.add_picture(wiring_img, Inches(2.83), Inches(1.22), height=Inches(4.32))
     add_card(s6, Inches(0.55), Inches(5.72), Inches(12.23), Inches(1.25),
              "Critical Electrical Engineering Details",
              [

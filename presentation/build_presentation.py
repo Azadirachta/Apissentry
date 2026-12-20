@@ -451,13 +451,14 @@ def build_presentation():
     set_notes(s12, "In a real apiary, ApisSentry clamps onto the hive's landing board with the solar panel on the roof. Thank you for listening—I'd be happy to answer any questions about my hardware, AI model, or testing plan!")
 
     out_path = os.path.join(OUT_DIR, "ApisSentry_Presentation_JR-ROBO-094.pptx")
-    try:
-        prs.save(out_path)
-        print("Saved Presentation:", out_path)
-    except PermissionError:
-        alt_path = out_path.replace(".pptx", "_v2.pptx")
-        prs.save(alt_path)
-        print("Original locked; saved Presentation:", alt_path)
+    candidates = [out_path] + [out_path.replace(".pptx", f"_v{i}.pptx") for i in range(2, 10)]
+    for path in candidates:
+        try:
+            prs.save(path)
+            print("Saved Presentation:", path)
+            break
+        except PermissionError:
+            continue
 
 
 if __name__ == "__main__":

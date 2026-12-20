@@ -16,6 +16,7 @@ if not os.path.exists(IMG_3D):
     IMG_3D = os.path.join(IMG_DIR, "apissentry-assembly-diagram.png")
 IMG_ARCH = os.path.join(IMG_DIR, "system-architecture.png")
 IMG_WIRING = os.path.join(IMG_DIR, "apissentry-wiring-diagram.png")
+IMG_HIVE = os.path.join(IMG_DIR, "apissentry-beehive-mount.png")
 IMG_TEST = os.path.join(IMG_DIR, "test-track-and-matrix.png")
 
 NAVY = RGBColor(0x0F, 0x29, 0x5C)
@@ -428,17 +429,17 @@ def build_presentation():
 
     # --- SLIDE 12: CONCLUSIONS, APPLICATIONS & REFERENCES ---
     s12 = prs.slides.add_slide(blank)
-    add_header(s12, "11. Conclusions, Field Applications & References",
-               "From benchtop prototype to real-world beehive biosecurity", 12)
-    add_card(s12, Inches(0.55), Inches(1.4), Inches(5.95), Inches(5.4),
-             "Real-World Impact & Future Work",
+    add_header(s12, "11. Conclusions, Field Installation & References",
+               "From benchtop prototype to real-world Langstroth beehive biosecurity", 12)
+    if os.path.exists(IMG_HIVE):
+        s12.shapes.add_picture(IMG_HIVE, Inches(0.45), Inches(1.30), width=Inches(6.45))
+    add_card(s12, Inches(0.45), Inches(5.05), Inches(6.45), Inches(1.85),
+             "Real-World Impact & Future Upgrades",
              [
-                 ("Field Installation:", "Clamps directly onto a Langstroth hive's front landing board like a porch, with the 1.5W solar panel on the hive roof and a removable catch box below."),
-                 ("Backyard & Commercial Apiaries:", "Non-chemical protection against local Southern California yellowjackets and paper wasps."),
-                 ("Early-Warning Biosecurity:", "Ready to intercept invasive Vespa velutina if it reaches California orchards."),
-                 ("Future Upgrades:", "Weatherproof PETG housing, solar sleep scheduling at night, and optional LoRa alert when a hornet is detected."),
-             ], title_color=NAVY, font_size=12.8)
-    add_card(s12, Inches(6.80), Inches(1.4), Inches(5.98), Inches(5.4),
+                 ("Field Use:", "Clamps onto Langstroth hive landing boards; roof solar panel + under-porch catch box."),
+                 ("Future:", "Weatherproof PETG housing, night sleep mode, and optional LoRa hornet alert."),
+             ], title_color=NAVY, font_size=11.5)
+    add_card(s12, Inches(7.10), Inches(1.35), Inches(5.70), Inches(5.55),
              "Key References",
              [
                  ("1.", "O'Shea-Wheller, T. A., et al. (2024). VespAI: A deep learning-based system for the detection of invasive hornets. Communications Biology, 7, 396."),
@@ -446,12 +447,17 @@ def build_presentation():
                  ("3.", "UC Agriculture & Natural Resources (UC IPM). (2024). Yellowjackets and Other Social Wasps. ipm.ucanr.edu"),
                  ("4.", "Arduino Documentation. (2025). Getting Started with Arduino Nicla Vision & Object Detection."),
                  ("5.", "Edge Impulse Documentation. (2025). Object Detection with FOMO (Faster Objects, More Objects)."),
-             ], title_color=BLUE, font_size=11.5)
+             ], title_color=BLUE, font_size=11.2)
     set_notes(s12, "In a real apiary, ApisSentry clamps onto the hive's landing board with the solar panel on the roof. Thank you for listening—I'd be happy to answer any questions about my hardware, AI model, or testing plan!")
 
     out_path = os.path.join(OUT_DIR, "ApisSentry_Presentation_JR-ROBO-094.pptx")
-    prs.save(out_path)
-    print("Saved Presentation:", out_path)
+    try:
+        prs.save(out_path)
+        print("Saved Presentation:", out_path)
+    except PermissionError:
+        alt_path = out_path.replace(".pptx", "_v2.pptx")
+        prs.save(alt_path)
+        print("Original locked; saved Presentation:", alt_path)
 
 
 if __name__ == "__main__":

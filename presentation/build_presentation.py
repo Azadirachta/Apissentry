@@ -254,8 +254,8 @@ def build_presentation():
     add_card(s3, Inches(0.50), Inches(1.30), Inches(12.33), Inches(2.25),
              "Engineering Question & Hypothesis",
              [
-                 ("Question:", "Can a small, solar-powered Arduino camera tell a honeybee apart from three hive predators (Western yellowjackets, European paper wasps, and yellow-legged hornets) fast enough to drop a trapdoor before they get inside?"),
-                 ("Hypothesis:", "If I train a small AI model (FOMO) on an Arduino Nicla Vision inside a tunnel lit by a steady white LED ring, then the gate will close on at least 90% of wasps and hornets in under 100 milliseconds (stretch goal: 60 ms) and accidentally block fewer than 5 out of 100 honeybees, because the AI runs right on the chip with zero Wi-Fi delay."),
+                 ("Question:", "Can a small, solar-powered Arduino camera tell a honeybee apart from three hive predators (Western yellowjackets, European paper wasps, and yellow-legged hornets) fast enough to flip a ceiling-sealing diverter gate before they fly inside?"),
+                 ("Hypothesis:", "If I train a small AI model (FOMO) on an Arduino Nicla Vision inside a tunnel lit by a steady white LED ring, then the gate will flip UP to seal the ceiling on >= 90% of wasps and hornets in under 100 milliseconds (stretch goal: 60 ms) and block < 5 of 100 honeybees, because the AI runs right on the chip with zero Wi-Fi delay."),
              ], title_color=BLUE, font_size=12.8)
     add_table(s3, Inches(0.50), Inches(3.75), Inches(12.33), Inches(3.15),
               [
@@ -279,9 +279,9 @@ def build_presentation():
               [
                   ["AI Label", "Insect Name", "Why It Matters in CA", "What the Gate Does", "How the Camera Tells Them Apart (Top View)"],
                   ["honeybee", "Western Honeybee\n(Apis mellifera)", "Helpful crop pollinator", "KEEP GATE FLAT\n(Safe Pass Into Hive)", "12–15 mm, fuzzy body, thicker waist, softer dull stripes"],
-                  ["yellowjacket", "Western Yellowjacket\n(Vespula pensylvanica)", "#1 local wasp raiding\nSoCal hives right now", "DROP TRAPDOOR\n(Falls in Catch Box)", "12–16 mm (same size as a bee!), smooth shiny body, super sharp bright/dark stripes"],
-                  ["paper_wasp", "European Paper Wasp\n(Polistes dominula)", "Invasive wasp common\nin CA yards & groves", "DROP TRAPDOOR\n(Falls in Catch Box)", "14–18 mm, skinny body, super thin pinched waist, long back legs"],
-                  ["hornet", "Yellow-Legged Hornet\n(Vespa velutina)", "High-alert invasive pest\nwatched by CA officials", "DROP TRAPDOOR\n(Falls in Catch Box)", "20–25 mm (much bigger), dark chest, bright band near tail tip"],
+                  ["yellowjacket", "Western Yellowjacket\n(Vespula pensylvanica)", "#1 local wasp raiding\nSoCal hives right now", "FLIP GATE UP (31°)\n(Seals Hive & Deflects Down)", "12–16 mm (same size as a bee!), smooth shiny body, super sharp bright/dark stripes"],
+                  ["paper_wasp", "European Paper Wasp\n(Polistes dominula)", "Invasive wasp common\nin CA yards & groves", "FLIP GATE UP (31°)\n(Seals Hive & Deflects Down)", "14–18 mm, skinny body, super thin pinched waist, long back legs"],
+                  ["hornet", "Yellow-Legged Hornet\n(Vespa velutina)", "High-alert invasive pest\nwatched by CA officials", "FLIP GATE UP (31°)\n(Seals Hive & Deflects Down)", "20–25 mm (much bigger), dark chest, bright band near tail tip"],
               ],
               col_widths=[Inches(1.45), Inches(2.4), Inches(2.2), Inches(1.95), Inches(4.33)], font_size=11.2)
     add_card(s4, Inches(0.50), Inches(5.82), Inches(12.33), Inches(1.15),
@@ -294,20 +294,20 @@ def build_presentation():
     # SLIDE 5: 3D MECHANICAL DESIGN & CUTAWAY ASSEMBLY
     # =========================================================================
     s5 = prs.slides.add_slide(blank)
-    add_header(s5, "4. 3D-Printed Tunnel & Cutaway Mechanical Design",
-               "Camera scans the bug first -> trapdoor drops behind the camera -> electronics sit in a side box", 5, TOTAL)
+    add_header(s5, "4. 3D-Printed Tunnel & Flip-Up Diverter Design (v2)",
+               "Camera scans first -> 80 mm runway -> gate flips UP 31° to seal ceiling & bounce flying pests down", 5, TOTAL)
     if os.path.exists(IMG_3D):
         s5.shapes.add_picture(IMG_3D, Inches(0.40), Inches(1.52), width=Inches(8.15))
     add_card(s5, Inches(8.70), Inches(1.28), Inches(4.15), Inches(5.65),
              "How the Physical Tunnel Works",
              [
-                 ("1. Camera Tower First:", "Holds the Arduino camera 45 mm above the white floor with a bright white LED ring so every photo looks clear and shadow-free."),
-                 ("2. Trapdoor Further Back:", "The red hinged trapdoor sits behind the camera so the AI has time to think before the bug reaches the door!"),
-                 ("3. Side Electronics Box:", "Holds the battery, charger, 5V booster, and power switch neatly on the side."),
-                 ("4. Catch Box Underneath:", "Pests drop straight into a ventilated container with air holes."),
-                 ("5. White Towing Sled:", "Used only during bench testing to pull preserved bugs safely on fishing line."),
-             ], title_color=NAVY, font_size=11.3)
-    set_notes(s5, "Here is my 3D design. Notice the order from left to right: first the bug walks under the camera tower and white LED ring, and further down the tunnel is the red trapdoor over the catch box. All the power boards sit neatly inside the white Side Electronics Box.")
+                 ("1. Camera Tower First:", "Holds the Arduino camera 45 mm above the white floor with a bright white LED ring for shadow-free photos."),
+                 ("2. Flip-Up Diverter Gate (v2):", "Instead of dropping down (where flying hornets could fly over the hole!), the red gate flips UP 31° to the ceiling—100% sealing the hive AND bouncing pests down!"),
+                 ("3. One-Way V-Funnel:", "Pests slide down through a V-shaped funnel into the ventilated catch box so they can't fly back out."),
+                 ("4. Side Electronics Box:", "Holds battery, charger, 5V booster, and MOSFET switch neatly on the side."),
+                 ("5. White Towing Sled:", "Pulls preserved bugs safely on fishing line during bench testing."),
+             ], title_color=NAVY, font_size=11.0)
+    set_notes(s5, "Here is my Version 2 3D design. At first I planned a downward-dropping trapdoor, but I realized a flying hornet could just fly right over a hole in the floor! So I redesigned the gate to flip UP 31 degrees all the way to the ceiling—sealing 100% of the hive doorway while deflecting flying pests downward through a one-way V-funnel into the catch box.")
 
     # =========================================================================
     # SLIDE 6: ANIMATED HOW-IT-WORKS SLIDE (PLAYS LIVE IN SLIDE SHOW!)
@@ -322,15 +322,15 @@ def build_presentation():
              [
                  ("Step 1:", "Bee enters under the white LED ring."),
                  ("Step 2:", "AI recognizes honeybee in ~33 ms."),
-                 ("Step 3:", "Pin D0 stays OFF -> trapdoor stays flat like a bridge -> bee enters hive!"),
-             ], title_color=GREEN, bg=RGBColor(0xEC, 0xFD, 0xF5), border_color=RGBColor(0x86, 0xEF, 0xAC), font_size=11.5)
+                 ("Step 3:", "Pin D0 stays OFF -> gate lies flat (sealing catch box) -> bee flies/walks into hive!"),
+             ], title_color=GREEN, bg=RGBColor(0xEC, 0xFD, 0xF5), border_color=RGBColor(0x86, 0xEF, 0xAC), font_size=11.2)
     add_card(s6, Inches(9.25), Inches(4.12), Inches(3.62), Inches(2.85),
-             "Scene 2: Wasp / Hornet (Caught!)",
+             "Scene 2: Flying Hornet (Blocked!)",
              [
-                 ("Step 1:", "Predator enters under the camera."),
-                 ("Step 2:", "AI is >=80% sure it's a pest -> Pin D0 sends 3.3V to the MOSFET switch."),
-                 ("Step 3:", "5V magnet yanks trapdoor open -> pest drops into Catch Box -> spring snaps door flat again!"),
-             ], title_color=RED, bg=RGBColor(0xFE, 0xF2, 0xF2), border_color=RGBColor(0xFC, 0xA5, 0xA5), font_size=11.3)
+                 ("Step 1:", "Flying hornet enters high in tunnel."),
+                 ("Step 2:", "AI is >=80% sure -> D0 sends 3.3V -> 5V solenoid flips gate UP 31° to ceiling stop!"),
+                 ("Step 3:", "Hive is 100% sealed! Angled gate bounces hornet down through One-Way V-Funnel -> snaps flat!"),
+             ], title_color=RED, bg=RGBColor(0xFE, 0xF2, 0xF2), border_color=RGBColor(0xFC, 0xA5, 0xA5), font_size=11.0)
     set_notes(s6, "In Slide Show mode, this animation loops through both cases: first, a honeybee walks under the camera, the AI recognizes it, and the red trapdoor stays flat so the bee walks right into the hive. Second, a hornet enters, Pin D0 sends a 3.3-volt signal to the switch, the 5-volt magnet pulls the trapdoor open, the hornet falls into the catch box, and the spring snaps the floor flat again.")
 
     # =========================================================================
@@ -362,7 +362,7 @@ def build_presentation():
                   ["The AI Brain & Eye", "Arduino Nicla Vision (ABX00051)", "A tiny computer with a built-in camera that takes 96x96 photos and runs our AI bug-detector right on the chip (no Wi-Fi needed)."],
                   ["Shadow-Free Light", "Adafruit 5V Cool White LED Ring (#5138)", "A circle of bright white LEDs around the camera lens so the tunnel looks the exact same day, night, or in shade."],
                   ["Electronic Power Switch", "IRF520 MOSFET Driver Module", "Acts like a super-fast light switch: lets the Arduino's tiny 3.3V trigger pin turn on the heavy-duty 5V magnet."],
-                  ["Electric Magnet Puller", "5V Mini Push-Pull Solenoid (#412)", "A copper coil magnet with a metal plunger and spring—when 5V hits it, it yanks the wire link to drop the trapdoor, then springs back shut."],
+                  ["Electric Magnet Puller", "5V Mini Push-Pull Solenoid (#412)", "A copper coil magnet with a metal plunger and spring—when 5V hits it, it pulls a bottom lever tab to flip the diverter gate UP to the ceiling, then gravity + spring snap it flat."],
                   ["One-Way Spark Valve", "1N4007 Flyback Diode", "A tiny one-way gate wired across the magnet wires (silver stripe toward +5V) that absorbs reverse electric kickback when the magnet turns off."],
                   ["Roof Solar Generator", "1.5W 5V Solar Panel (100x100 mm)", "Sits on top of the beehive roof and turns sunlight into 5-volt electricity to recharge the battery all day."],
                   ["Smart Battery Guard", "TP4056 USB-C Charger Module", "Safely feeds solar power into our rechargeable battery and automatically stops overcharging or draining too low."],
@@ -464,7 +464,7 @@ def build_presentation():
              "How the Towing & Pulley Rig Works",
              [
                  ("White PLA Towing Sled:", "10x15x1 mm sled blends into the white floor; 1–4 tiny notches on the back let us run blind tests without dark ink labels."),
-                 ("Open U-Hook Release:", "Clear 10 lb fishing line pulls the sled; when the trapdoor drops, the open U-hook slips free so the pest falls into the catch box!"),
+                 ("Open U-Hook Release:", "Clear 10 lb fishing line passes through a tiny 1.5 mm notch; when the gate flips UP, the sled hits the angled shield, unhooks, and slides into the catch box!"),
                  ("Motor Winch or Gravity Pulley:", "A 3–6V TT motor winds 32/64 mm spools—or a table-edge roller pulley + coin cup pulls with zero motor."),
              ], title_color=NAVY, font_size=10.8)
     add_table(s13, Inches(8.75), Inches(4.65), Inches(4.10), Inches(2.25),
@@ -538,11 +538,11 @@ def build_presentation():
     add_card(s16, Inches(0.50), Inches(1.38), Inches(6.05), Inches(5.45),
              "4 Engineering Problems & How I Fixed Them",
              [
-                 ("1. Weak Trigger Signal (1.8V):", "The Arduino's pin defaulted to 1.8V (too low for the switch)—fixed by turning on its built-in 3.3V mode (enable3V3LDO)."),
-                 ("2. Reverse Magnet Sparks:", "Added a 1N4007 one-way diode across the magnet wires so turn-off spikes can't reset or damage the Arduino."),
-                 ("3. Changing Outdoor Shadows:", "Used a bright white PLA tunnel + steady 5V white LED ring so clouds and tree shadows don't trick the AI."),
-                 ("4. Bug Wing Width (44 mm):", "Spread-wing museum wasps can be ~45 mm wide—tucked wings slightly so sleds never rub the 44 mm tunnel walls."),
-             ], title_color=NAVY, font_size=12.3)
+                 ("1. Major Redesign (v1 Drop-Down -> v2 Flip-Up Gate):", "In v1, the floor swung down—meaning a flying hornet could fly right over the hole into the hive! In v2, I lengthened the tunnel to 200 mm and made the gate flip UP 31° to seal the ceiling and deflect flying pests into a One-Way V-Funnel!"),
+                 ("2. Weak Trigger Signal (1.8V -> 3.3V):", "Turned on the Arduino's 3.3V mode (enable3V3LDO) so Pin D0 switches the MOSFET reliably."),
+                 ("3. Reverse Magnet Sparks:", "Added a 1N4007 one-way diode across the magnet wires to block turn-off spikes."),
+                 ("4. Shadows & 44 mm Wing Width:", "White PLA + 5V LED ring stop shadow errors; tucked specimen wings slightly to clear the 44 mm walls."),
+             ], title_color=NAVY, font_size=11.6)
     add_card(s16, Inches(6.80), Inches(1.38), Inches(6.03), Inches(5.45),
              "How I Kept Everything Safe",
              [

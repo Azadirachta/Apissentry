@@ -8,21 +8,23 @@ A science fair engineering project by **Parth Rakshit** (Grade 7, Cope Middle Sc
 
 Western yellowjackets and European paper wasps attack Southern California beehives every summer and fall. Invasive yellow-legged hornets threaten to spread into California orchards. Orchards often lack Wi-Fi and wall power, so cloud cameras are impractical.
 
-ApisSentry is a solar-powered beehive entrance tunnel. An Arduino Nicla Vision AI camera recognizes honeybees and three predator types. When it sees a predator, a trapdoor gate drops before the insect can enter. Inference runs on the chip, so there is no Wi-Fi delay.
+ApisSentry is a solar-powered beehive entrance tunnel. An Arduino Nicla Vision AI camera recognizes honeybees and three predator types. When it sees a predator, a **flip-up diverter gate** pivots upward 31° against the tunnel ceiling—sealing 100% of the hive doorway against flying wasps/hornets and deflecting them downward through a one-way V-funnel into an under-porch catch box. Inference runs on the chip, so there is no Wi-Fi delay.
+
+![ApisSentry 3D Assembly](docs/images/apissentry-assembly-diagram.png)
 
 ## Engineering question and hypothesis
 
-**Question:** Can a small, solar-powered Arduino camera tell a honeybee from three hive predators fast enough to close a trapdoor before they enter?
+**Question:** Can a small, solar-powered Arduino camera tell a honeybee from three hive predators fast enough to flip a ceiling-sealing diverter gate before they fly inside?
 
-**Hypothesis:** If a small on-device FOMO model is trained on an Arduino Nicla Vision inside a tunnel lit by a steady LED ring, the gate will close on at least 90% of yellowjackets, paper wasps and hornets within 100 ms (60 ms stretch goal) and block fewer than 5 of 100 honeybees.
+**Hypothesis:** If a small on-device FOMO model is trained on an Arduino Nicla Vision inside a tunnel lit by a steady LED ring, the gate will flip UP to seal the ceiling on at least 90% of yellowjackets, paper wasps and hornets within 100 ms (60 ms stretch goal) and block fewer than 5 of 100 honeybees.
 
-## System overview
+## System overview (Version 2 — Flip-Up Ceiling-Sealing Diverter)
 
-- 3D-printed white PLA tunnel (44 mm x 26 mm interior), chimney mount holding the Nicla Vision 45 mm above the floor
-- 5V white LED ring for even lighting
-- Trapdoor flap driven by a 5V push-pull solenoid through a MOSFET driver with a flyback diode
-- 1.5W 5V solar panel -> TP4056 charger/protection -> 18650 Li-ion cell (optional MT3608 boost to 5V)
-- 4-class FOMO model (honeybee, yellowjacket, paper wasp, hornet) plus empty tunnel, trained in Edge Impulse on about 800 images
+- 3D-printed white PLA tunnel (200 mm x 50 mm x 32 mm outer; 44 mm x 26 mm interior), chimney mount holding the Nicla Vision 45 mm above the floor, and an 80 mm reaction runway before the gate
+- 5V white LED ring for even, shadow-free lighting
+- Rear-hinged **Flip-Up Diverter Gate (50 x 38 mm)** pulled UP 31° to a ceiling stop lip by a 5V push-pull solenoid (through an IRF520 MOSFET driver with a 1N4007 flyback diode), plus a **One-Way V-Funnel** in the ventilated catch box
+- 1.5W 5V solar panel -> TP4056 charger/protection -> 18650 Li-ion cell -> MT3608 5.0V boost inside the Side Electronics Box
+- 4-class FOMO model (honeybee, yellowjacket, paper wasp, hornet) plus empty tunnel, trained in Edge Impulse on ~800 hybrid images
 
 ## Experiment
 

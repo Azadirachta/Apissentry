@@ -74,22 +74,22 @@ def make_system_architecture():
     arrow(ax, 8.52, 4.59, 9.08, 4.59, "OUT+/-", "#4F46E5", label_offset=(0, 0.22))
 
     # Bottom row: Vision -> AI -> Decision -> Actuator
-    draw_box(ax, 0.35, 1.95, 2.30, 1.18, "Optical Tunnel", "White PLA 44x26 mm\n5V Cool White LED Ring\n45 mm focal height",
-             fc="#FEF9C3", ec="#CA8A04", title_size=10.5, sub_size=8.2)
+    draw_box(ax, 0.35, 1.95, 2.30, 1.18, "Optical Tunnel (200mm)", "White PLA 44x26 mm\n5V Cool White LED Ring\n80 mm runway to gate",
+             fc="#FEF9C3", ec="#CA8A04", title_size=10.2, sub_size=8.1)
     draw_box(ax, 3.25, 1.95, 2.70, 1.18, "Arduino Nicla Vision", "STM32H747 + 2MP Cam\n96x96 Grayscale FOMO\n(No Wi-Fi / Cloud Delay)",
              fc="#DCFCE7", ec="#16A34A", title_size=10.5, sub_size=8.2)
     draw_box(ax, 6.60, 2.10, 2.15, 1.03, "IRF520 MOSFET", "D0 (3.3V LDO) -> SIG\n+ 1N4007 flyback diode",
              fc="#F3E8FF", ec="#7C3AED", title_size=10.5, sub_size=8.2)
-    draw_box(ax, 9.45, 2.10, 2.20, 1.03, "5V Solenoid + Gate", "Drops 50x38 mm flap\nSpring auto-reset",
-             fc="#FEE2E2", ec="#DC2626", title_size=10.5, sub_size=8.2)
+    draw_box(ax, 9.45, 2.10, 2.20, 1.03, "5V Solenoid + Gate", "Flips flap UP 31° to ceiling\nSeals hive & deflects down",
+             fc="#FEE2E2", ec="#DC2626", title_size=10.2, sub_size=8.0)
 
     # Decision outcomes
     draw_box(ax, 2.00, 0.48, 4.30, 0.98, "SAFE PASS: Honeybee (Apis mellifera)",
-             "Gate stays flush -> Uninterrupted hive entry",
-             fc="#ECFDF5", ec="#059669", title_size=9.5, sub_size=8.3)
+             "Gate stays flat (sealing catch box) -> Safe hive entry",
+             fc="#ECFDF5", ec="#059669", title_size=9.5, sub_size=8.2)
     draw_box(ax, 6.75, 0.48, 4.90, 0.98, "INTERCEPT (>=80% conf): 3 Predators",
-             "Yellowjacket | Paper Wasp | Yellow-Legged Hornet\nTrapdoor opens -> Drops into catch box",
-             fc="#FEF2E2", ec="#DC2626", title_size=9.5, sub_size=8.2)
+             "Yellowjacket | Paper Wasp | Yellow-Legged Hornet\nGate flips UP -> Seals ceiling & deflects into V-funnel",
+             fc="#FEF2E2", ec="#DC2626", title_size=9.5, sub_size=8.0)
 
     arrow(ax, 2.67, 2.54, 3.23, 2.54, "Frame", "#334155", label_offset=(0, 0.24))
     arrow(ax, 5.97, 2.62, 6.58, 2.62, "D0 HIGH", "#DC2626", label_offset=(0, 0.24))
@@ -140,7 +140,7 @@ def make_test_matrix_chart():
         ["Metric", "Target Goal", "Measured Result"],
         ["Predator Catch Rate\n(3 species combined)", ">= 90%", "[Pending 120 Trials]"],
         ["Honeybee Lockout\n(False Positives)", "< 5%\n(< 3 of 60)", "[Pending 120 Trials]"],
-        ["Reaction Latency\n(Entry -> Gate Drop)", "< 100 ms\n(Stretch: 60 ms)", "[Pending 120 Trials]"],
+        ["Reaction Latency\n(Entry -> Ceiling Seal)", "< 100 ms\n(Stretch: 60 ms)", "[Pending 120 Trials]"],
         ["Transit Speeds Tested\n(50 cm calibrated track)", "0.2, 0.5,\n1.0 m/s", "32 & 64 mm spools\n2.5s / 1.0s / 0.5s"],
         ["Off-Grid Solar Power\n(3-day voltage log)", "1.5W Solar +\n18650 Cell", "[Pending 3-Day Log]"],
     ]

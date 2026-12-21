@@ -10,4 +10,4 @@
   - Keep `nicla::enable3V3LDO();` in firmware so D0 switches reliably at 3.3V.
   - With an IRF520 module, solder a 1N4007 flyback diode across the solenoid leads (silver stripe toward +5V).
 - **Camera mounting:** Nicla Vision face-down over the chimney viewing hole with M2 screws, lens looking straight down at the white floor (45 mm focal distance).
-- **Trapdoor linkage:** 2 mm 304 stainless rod cut to 54 mm for the hinge pin, plus a short Z-bent linkage between the solenoid plunger and the trapdoor actuator arm.
+- **Flip-Up Diverter Gate Linkage (v2):** 2 mm 304 stainless rod cut to 54 mm for the rear floor hinge pin, plus a short linkage wire connecting the 5V solenoid plunger to the downward lever tab beneath the rear hinge. Pulling the bottom tab backward flips the 50 x 38 mm gate **UP 31° against the ceiling stop lip** (sealing the hive doorway against flying pests and deflecting them downward through the One-Way V-Funnel); gravity + the solenoid's return spring snap it flat on the floor when OFF.

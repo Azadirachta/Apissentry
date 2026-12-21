@@ -19,12 +19,12 @@ Honeybees pollinate about one out of every three bites of food we eat, so losing
 **Hypothesis:** If a small on-device AI model (FOMO) is trained on an Arduino Nicla Vision inside a tunnel lit by a steady LED ring, then the gate will close on at least 90% of yellowjackets, paper wasps, and hornets within 100 ms (60 ms stretch goal) and block fewer than 5 out of 100 honeybees, because inference runs directly on the chip without Wi-Fi delay.
 
 ## Procedure
-1. **Build the tunnel:** Design and 3D-print a white PLA entrance tunnel (44 mm x 26 mm interior) with an overhead chimney mount placing the Nicla Vision 45 mm above the floor, a 5V white LED ring for even illumination, and a lightweight trapdoor flap linked to a 5V push-pull solenoid.
+1. **Build the tunnel (v2 Flip-Up Diverter):** Design and 3D-print a white PLA entrance tunnel (200 mm long; 44 mm x 26 mm interior) with an overhead chimney mount placing the Nicla Vision 45 mm above the floor, a 5V white LED ring for even illumination, and an 80 mm runway leading to a rear-hinged **Flip-Up Diverter Gate (50 x 38 mm)** linked to a 5V push-pull solenoid that flips the gate UP 31° against a ceiling stop lip (blocking flying pests and deflecting them down through a One-Way V-Funnel into the catch box).
 2. **Wire electronics and solar power:** Connect the Nicla Vision to a MOSFET driver module (with flyback diode) to drive the solenoid. Wire a 1.5W 5V solar panel through a TP4056 charger/protection board to a rechargeable 3.7V 18650 battery (plus optional MT3608 5V boost converter).
 3. **Collect training dataset (~800 images):** Record short video passes while sliding preserved specimens through the tunnel: ~200 honeybee, ~150 Western yellowjacket, ~150 paper wasp, ~150 hornet, ~150 empty tunnel.
 4. **Train 4-class FOMO model:** Upload and label images in Edge Impulse, train a FOMO object-detection model, deploy the compiled Arduino C++ library to the Nicla Vision.
 5. **Run 120 blind trials:** 60 honeybee passes and 60 predator passes (20 yellowjackets, 20 paper wasps, 20 hornets) in randomized order on a calibrated motorized track at three speeds (0.2, 0.5, 1.0 m/s) and three ambient light levels, alongside a no-AI baseline rule.
-6. **Measure latency and solar endurance:** Measure reaction time in ms from predator entry to trapdoor closure, and log battery voltage over 3 days to verify solar charging.
+6. **Measure latency and solar endurance:** Measure reaction time in ms from predator entry to ceiling-sealing gate flip, and log battery voltage over 3 days to verify solar charging.
 
 ## Variables & Controls
 - **Independent:** insect species (4 classes), transit speed (0.2, 0.5, 1.0 m/s), ambient brightness (dim, normal indoor, bright)

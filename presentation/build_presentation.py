@@ -17,6 +17,7 @@ if not os.path.exists(IMG_3D):
 IMG_ARCH = os.path.join(IMG_DIR, "system-architecture.png")
 IMG_WIRING = os.path.join(IMG_DIR, "apissentry-wiring-diagram.png")
 IMG_HIVE = os.path.join(IMG_DIR, "apissentry-beehive-mount.png")
+IMG_TRACK = os.path.join(IMG_DIR, "apissentry-test-track.png")
 IMG_TEST = os.path.join(IMG_DIR, "test-track-and-matrix.png")
 
 NAVY = RGBColor(0x0F, 0x29, 0x5C)
@@ -280,19 +281,19 @@ def build_presentation():
     # --- SLIDE 5: 3D MECHANICAL DESIGN ---
     s5 = prs.slides.add_slide(blank)
     add_header(s5, "4. Mechanical & 3D-Printed Prototype Design",
-               "Standardized optical tunnel + low-inertia solenoid trapdoor (all dimensions in mm)", 5)
+               "Sensing zone first -> downstream trapdoor second, with internal wiring & benchtop towing sled", 5)
     if os.path.exists(IMG_3D):
-        s5.shapes.add_picture(IMG_3D, Inches(0.45), Inches(1.65), width=Inches(8.15))
-    add_card(s5, Inches(8.75), Inches(1.35), Inches(4.05), Inches(5.5),
-             "Key Mechanical Dimensions",
+        s5.shapes.add_picture(IMG_3D, Inches(0.40), Inches(1.58), width=Inches(8.15))
+    add_card(s5, Inches(8.70), Inches(1.30), Inches(4.15), Inches(5.65),
+             "Key Mechanical & Layout Details",
              [
-                 ("Flight Tunnel:", "White PLA, 160x50x32 mm outer (44x26 mm interior) reflects LED light evenly."),
-                 ("Optical Chimney:", "Holds Arduino Nicla Vision face-down 45 mm above floor for fixed scale."),
-                 ("Lighting:", "5V Cool White LED ring + translucent diffuser eliminates outdoor shadows."),
-                 ("Trapdoor Flap:", "50x38x1.5 mm lightweight PLA on a 2 mm stainless hinge pin."),
-                 ("Actuator:", "5V mini push-pull solenoid with Z-bent steel wire link & spring return."),
-             ], title_color=NAVY, font_size=12)
-    set_notes(s5, "Here is the 3D assembly of ApisSentry. The white PLA tunnel keeps the camera at a fixed 45 mm height with a steady white LED ring so shadows don't confuse the AI. When a predator is detected, the 5V solenoid pulls the hinged trapdoor down into the catch chute.")
+                 ("1. Optical Zone First:", "Chimney holds Nicla Vision 45 mm above floor + 5V LED ring so the AI classifies before the insect reaches the gate."),
+                 ("2. Downstream Trapdoor:", "50x38 mm hinged flap sits behind the chimney over the removable catch box; 5V solenoid drops it via Z-linkage."),
+                 ("3. Internal Wiring:", "Red/Black +5V/GND from LED ring & camera + Yellow D0->SIG wire route neatly to the side electronics tray."),
+                 ("4. Hive Mount Flanges:", "Rear screw flanges bolt flat to a Langstroth hive entrance."),
+                 ("5. Towing Sled (Bench Test):", "10x15 mm white PLA sled pulls preserved specimens safely through the tunnel (see Slide 8)."),
+             ], title_color=NAVY, font_size=11.2)
+    set_notes(s5, "Here is the cutaway 3D assembly of ApisSentry. Notice the sequence: the insect first passes under the optical chimney so the camera and LED ring can classify it, and then reaches the downstream hinged trapdoor behind the chimney. Color-coded wires connect the camera and LED ring to the side electronics tray. The small white towing sled at the front is used only for safe benchtop speed tests—detailed on Slide 8.")
 
     # --- SLIDE 6: SYSTEM ARCHITECTURE & WIRING ---
     s6 = prs.slides.add_slide(blank)
@@ -333,33 +334,32 @@ def build_presentation():
              ], title_color=NAVY)
     set_notes(s7, "Instead of heavy cloud vision, I use Edge Impulse FOMO quantized to 8-bit integers. I combined public dorsal insect images with real video frames captured inside my white 3D-printed tunnel so the model learns the exact lighting.")
 
-    # --- SLIDE 8: BENCHTOP SPEED TEST TRACK ---
+    # --- SLIDE 8: BENCHTOP SPEED TEST TRACK & PULLEY/WINCH SYSTEM ---
     s8 = prs.slides.add_slide(blank)
-    add_header(s8, "7. Calibrated Speed Test Track & 120-Trial Protocol",
-               "Repeatable, blind benchtop testing using non-living preserved specimens", 8)
-    add_card(s8, Inches(0.55), Inches(1.4), Inches(6.15), Inches(5.4),
-             "Motorized Spool-Winch & Blind Sleds",
+    add_header(s8, "7. Calibrated Speed Test Track & Towing / Pulley System",
+               "How the towing sled, monofilament line, spool-winch & gravity pulley deliver repeatable speeds", 8)
+    if os.path.exists(IMG_TRACK):
+        s8.shapes.add_picture(IMG_TRACK, Inches(0.40), Inches(1.25), width=Inches(8.20))
+    add_card(s8, Inches(8.75), Inches(1.28), Inches(4.10), Inches(3.25),
+             "How the Towing & Pulley System Works",
              [
-                 ("White PLA Sleds (10x15x1 mm):", "Blend into the white tunnel floor; rear-edge tactile notches (1–4) identify species for blind logging without dark ink marks."),
-                 ("Clear 10 lb Monofilament:", "Tows each sled smoothly through the tunnel with an open U-hook so trapped sleds drop cleanly into the catch chute."),
-                 ("3D-Printed Calibration Spools:", "32 mm (~10 cm/rev) and 64 mm (~20 cm/rev) spools press-fit onto a 3–6V TT gear motor."),
-                 ("3 Ambient Light Levels:", "Dim, normal indoor, and bright desk lamp outside the tunnel entrance."),
-             ], title_color=NAVY, font_size=13)
-    add_table(s8, Inches(6.95), Inches(1.45), Inches(5.83), Inches(2.65),
+                 ("White PLA Towing Sled:", "10x15x1 mm sled blends into white floor; 1–4 rear notches enable blind ID without dark ink."),
+                 ("Open U-Hook Release:", "Clear 10 lb fishing line pulls the sled; when the downstream trapdoor drops, the open U-hook unhooks so the predator falls cleanly into the catch box."),
+                 ("Winch or Gravity Pulley:", "3–6V TT motor winds 32/64 mm spools—or a table-edge roller pulley + coin counterweight cup achieves zero-motor pulls."),
+             ], title_color=NAVY, font_size=10.8)
+    add_table(s8, Inches(8.75), Inches(4.65), Inches(4.10), Inches(2.25),
               [
-                  ["Target Speed", "50 cm Runway Time", "Spool + Power"],
-                  ["0.2 m/s (Slow crawl)", "2.50 s", "32 mm + 3V (2x AA)"],
-                  ["0.5 m/s (Normal)", "1.00 s", "32 mm + 6V (4x AA)"],
-                  ["1.0 m/s (Fast dart)", "0.50 s", "64 mm + 6V (4x AA)"],
+                  ["Speed", "50 cm Time", "Spool + Power"],
+                  ["0.2 m/s", "2.50 s", "32 mm + 3V (2xAA)"],
+                  ["0.5 m/s", "1.00 s", "32 mm + 6V (4xAA)"],
+                  ["1.0 m/s", "0.50 s", "64 mm + 6V (4xAA)"],
               ],
-              col_widths=[Inches(2.05), Inches(1.75), Inches(2.03)], font_size=11.5)
-    add_card(s8, Inches(6.95), Inches(4.35), Inches(5.83), Inches(2.45),
-             "Controlled Variables",
-             [
-                 ("Constant:", "45 mm camera height, internal LED brightness, 80% AI threshold, 50 cm calibrated approach."),
-                 ("Data Logged:", "Trial ID, true species (from notches), predicted class, confidence %, gate action, reaction time (ms), battery voltage."),
-             ], title_color=AMBER, bg=RGBColor(0xFF, 0xFB, 0xEB), border_color=RGBColor(0xFC, 0xD3, 0x4D), font_size=12)
-    set_notes(s8, "To test fairly at repeatable speeds without live stinging insects, I designed 3D-printed white sleds with tactile notches on the back for blind testing, towed by clear fishing line across a 50 cm runway at 0.2, 0.5, and 1.0 meters per second.")
+              col_widths=[Inches(1.10), Inches(1.15), Inches(1.85)], font_size=10.2)
+    add_card(s8, Inches(0.40), Inches(5.96), Inches(8.20), Inches(0.95),
+             "Controlled Variables (120 Blind Trials)",
+             [("Controls:", "Level tunnel, 50 cm tape runway (v = d/t), 45 mm camera height, steady LED ring, 80% AI threshold, 3 ambient light levels (dim, normal, bright).")],
+             title_color=AMBER, bg=RGBColor(0xFF, 0xFB, 0xEB), border_color=RGBColor(0xFC, 0xD3, 0x4D), font_size=10.8)
+    set_notes(s8, "To test fairly at exact speeds without live stinging insects, I built a calibrated towing track. Each preserved specimen is glued to a tiny white PLA sled with rear tactile notches for blind trials and an open U-shaped breakaway hook in front. Clear 10-pound fishing line pulls the sled across a 50 cm tape runway using either a 3–6V TT gear motor with 3D-printed 32 mm and 64 mm spools, or a zero-motor gravity pulley rig with a counterweight cup. When the downstream trapdoor drops on a predator, the open U-hook lets the sled unhook cleanly into the catch box.")
 
     # --- SLIDE 9: RESULTS - ACCURACY & LATENCY (TEMPLATE) ---
     s9 = prs.slides.add_slide(blank)

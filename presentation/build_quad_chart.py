@@ -1,10 +1,7 @@
 """Build the SIMSEF Engineering Quad Chart (PDF + editable 1-slide PPTX)
-strictly following Page 3 of the SIMSEF Quad Chart Guidelines (ENGINEERING PROJECT):
-- Header: [PROJECT TITLE] - [PROJECT ID Number]
-- Q1: INTRODUCTION - What is your engineering problem and goal? (+ Beehive Field Installation image)
-- Q2: Methodology - Prototype Design & Testing (+ 3D Assembly & Pin-to-Pin Wiring images; NO materials list)
-- Q3: Data Analysis & Results (+ 120-Trial Matrix & Engineering Criteria table)
-- Q4: Discussion & Q4: Conclusions (+ System Architecture diagram)
+written in clear, natural 7th-grade human language while including all required
+technical details (key hardware parts + complete AI/ML model, data sources,
+training settings, and testing matrix) inside Q2.
 """
 import os
 from PIL import Image
@@ -68,13 +65,12 @@ def build_pdf():
     c.line(mid_x, grid_bot, mid_x, grid_top)
     c.line(margin, mid_y, W - margin, mid_y)
 
-    # Quadrant header strips matching Page 3 Engineering Project template
     q_hdr_h = 17
     quads = [
         (margin, grid_top - q_hdr_h, "#EFF6FF", "#1E3A8A", "Q1: INTRODUCTION – Engineering Problem & Goal"),
-        (margin, mid_y - q_hdr_h, "#F0FDF4", "#166534", "Q2: Methodology – Prototype Design & Testing Protocol"),
+        (margin, mid_y - q_hdr_h, "#F0FDF4", "#166534", "Q2: Methodology – Hardware Design, AI/ML Training & Testing"),
         (mid_x, grid_top - q_hdr_h, "#FEFCE8", "#854D0E", "Q3: Data Analysis & Results – Criteria & 120-Trial Matrix"),
-        (mid_x, mid_y - q_hdr_h, "#FAF5FF", "#6B21A8", "Q4: Discussion & Conclusions – Interpretation & Applications"),
+        (mid_x, mid_y - q_hdr_h, "#FAF5FF", "#6B21A8", "Q4: Discussion & Conclusions – Why It Works & Real-World Use"),
     ]
     for qx, qy, bg, fg, label in quads:
         c.setFillColor(colors.HexColor(bg))
@@ -85,58 +81,59 @@ def build_pdf():
         c.setFont("Helvetica-Bold", 9.0)
         c.drawString(qx + 6, qy + 5.0, label)
 
-    body = ParagraphStyle("body", fontName="Helvetica", fontSize=7.4, leading=9.2,
-                          textColor=colors.HexColor("#0F172A"), spaceAfter=2.8)
-    small = ParagraphStyle("small", fontName="Helvetica", fontSize=7.0, leading=8.6,
-                           textColor=colors.HexColor("#334155"), spaceAfter=2.0)
+    body = ParagraphStyle("body", fontName="Helvetica", fontSize=7.05, leading=8.65,
+                          textColor=colors.HexColor("#0F172A"), spaceAfter=2.3)
+    small = ParagraphStyle("small", fontName="Helvetica", fontSize=6.8, leading=8.3,
+                           textColor=colors.HexColor("#334155"), spaceAfter=1.8)
 
-    # --- Q1: INTRODUCTION ---
+    # --- Q1: INTRODUCTION (Simple 7th-grade human language) ---
     q1_items = [
-        Paragraph("<b>Engineering Problem:</b> Honeybees pollinate ~1 in 3 bites of food, yet Southern California hives are raided every summer/fall by native <b>Western yellowjackets</b> (<i>Vespula pensylvanica</i>) and invasive <b>European paper wasps</b> (<i>Polistes dominula</i>), while invasive <b>yellow-legged hornets</b> (<i>Vespa velutina</i>) threaten California orchards. Pesticide sprays and sugar traps kill non-target pollinators, and orchards lack Wi-Fi or wall power.", body),
-        Paragraph("<b>Prior Work:</b> Builds on hornet-detection studies (VespAI, 2024) and hive-gate concepts to test whether a low-cost, standalone solar AI camera tunnel can protect a hive from multiple local and invasive pests in real time.", body),
-        Paragraph("<b>Engineering Goal &amp; Hypothesis:</b> Design a solar-powered Arduino Nicla Vision tunnel running on-device FOMO TinyML to close a trapdoor on <b>&gt;= 90%</b> of yellowjackets, paper wasps, and hornets within <b>100 ms</b> (stretch: <b>60 ms</b>) while blocking <b>&lt; 5%</b> of honeybees, with zero Wi-Fi delay.", body),
+        Paragraph("<b>The Problem:</b> Honeybees pollinate ~1 out of every 3 bites of food we eat, so losing beehives hurts local farmers and our food supply. Every summer and fall in Southern California, native <b>Western yellowjackets</b> (<i>Vespula pensylvanica</i>) and invasive <b>European paper wasps</b> (<i>Polistes dominula</i>) raid beehives, while agricultural inspectors work to keep invasive <b>yellow-legged hornets</b> (<i>Vespa velutina</i>) out of California orchards. Pesticide sprays and sugar traps accidentally kill helpful bees, and orchards have no Wi-Fi or wall outlets for normal cameras.", body),
+        Paragraph("<b>Prior Research:</b> Scientists have built hornet cameras (like VespAI, 2024) and hive-gate ideas, so my question is practical: can one low-cost, solar-powered AI camera gate protect a hive from both local wasps and invasive hornets all by itself?", body),
+        Paragraph("<b>My Goal &amp; Hypothesis:</b> Build a solar-powered entrance tunnel using an Arduino Nicla Vision camera that runs its AI model right on the chip (no Wi-Fi lag) to drop a trapdoor on <b>&gt;= 90%</b> of yellowjackets, paper wasps, and hornets in <b>under 100 ms</b> (stretch goal: <b>60 ms</b>) while blocking <b>fewer than 5%</b> of honeybees.", body),
     ]
-    Frame(margin + 5, mid_y + 114, col_w - 10, row_h - q_hdr_h - 116,
+    Frame(margin + 5, mid_y + 108, col_w - 10, row_h - q_hdr_h - 110,
           leftPadding=2, rightPadding=2, topPadding=2, bottomPadding=0).addFromList(q1_items, c)
     if os.path.exists(IMG_HIVE):
-        c.drawImage(IMG_HIVE, margin + 8, mid_y + 4, width=col_w - 16, height=108,
+        c.drawImage(IMG_HIVE, margin + 8, mid_y + 4, width=col_w - 16, height=102,
                     preserveAspectRatio=True, anchor="c")
 
-    # --- Q2: METHODOLOGY (NO separate list of materials per Page 3 rule) ---
+    # --- Q2: DESIGN, PARTS, AI/ML MODEL & TESTING (All woven cleanly into prose!) ---
     q2_items = [
-        Paragraph("<b>Prototype Design:</b> 3D-printed white PLA flight tunnel (160x50x32 mm; 44x26 mm interior) with a 45 mm optical chimney, constant 5V white LED ring for shadow-free lighting, face-down Arduino Nicla Vision (STM32H7 + 2MP cam), and a 50x38 mm hinged trapdoor driven by a 5V solenoid via MOSFET + 1N4007 flyback diode, powered off-grid by a 1.5W solar panel, TP4056 charger, 18650 cell, and MT3608 5V boost.", body),
-        Paragraph("<b>AI Training &amp; Blind Testing:</b> Trained a 4-class INT8 FOMO model in Edge Impulse (~800 images: 200 honeybee, 150 each predator, 150 empty tunnel). Evaluating <b>120 randomized blind trials</b> (60 honeybee, 20 per predator) using non-living preserved specimens on notched white sleds towed on a 50 cm calibrated track (0.2, 0.5, 1.0 m/s) across 3 light levels, benchmarked against a No-AI dark-blob baseline; plus 3-day solar voltage logging.", body),
+        Paragraph("<b>Hardware &amp; How Parts Work Together:</b> A 3D-printed white PLA tunnel (160x50x32 mm) mounts an <b>Arduino Nicla Vision</b> (STM32H7 chip + 2MP camera) 45 mm above the floor with an always-on <b>5V white LED ring</b> so shadows never trick the camera. Downstream behind the camera sits a 50x38 mm hinged trapdoor pulled open by a <b>5V push-pull solenoid</b> (magnet) switched via an <b>IRF520 MOSFET</b> + <b>1N4007 flyback diode</b> (blocks reverse sparks). A roof <b>1.5W solar panel</b> charges a <b>2600 mAh 18650 battery</b> through a <b>TP4056 charger</b> and <b>MT3608 5V booster</b> inside the Side Electronics Box.", body),
+        Paragraph("<b>AI / ML Model &amp; ~800-Image Hybrid Dataset:</b> Uses <b>Edge Impulse FOMO</b> (MobileNetV2 0.35, 8-bit INT8 quantized to &lt;200 KB RAM, ~33 ms per 96x96 grayscale frame) to find bug centers 30x lighter than YOLO. Trained (80/20 train/test split, 60 epochs, data augmentation, 80% confidence cutoff) on ~400 top-down public photos (<b>Roboflow/VespAI</b> hornets, <b>Zenodo Insect Detect</b> bees &amp; paper wasps, <b>iNaturalist</b> CA yellowjackets) + ~400 real tunnel frames (preserved bugs + 150 empty-tunnel frames).", body),
+        Paragraph("<b>120 Blind Trials:</b> 60 honeybees &amp; 60 predators (20 each) towed on notched white sleds across a 50 cm calibrated track (0.2, 0.5, 1.0 m/s; 3 light levels), compared against a simple <b>No-AI Size Rule</b> (closes gate on any big dark shape) + 3-day solar log.", body),
     ]
-    Frame(margin + 5, grid_bot + 118, col_w - 10, row_h - q_hdr_h - 120,
+    Frame(margin + 5, grid_bot + 100, col_w - 10, row_h - q_hdr_h - 102,
           leftPadding=2, rightPadding=2, topPadding=2, bottomPadding=0).addFromList(q2_items, c)
     half_w = (col_w - 14) / 2.0
     if os.path.exists(IMG_3D):
-        c.drawImage(IMG_3D, margin + 5, grid_bot + 4, width=half_w, height=112,
+        c.drawImage(IMG_3D, margin + 5, grid_bot + 4, width=half_w, height=94,
                     preserveAspectRatio=True, anchor="c")
     if os.path.exists(IMG_WIRE):
-        c.drawImage(IMG_WIRE, margin + 9 + half_w, grid_bot + 4, width=half_w, height=112,
+        c.drawImage(IMG_WIRE, margin + 9 + half_w, grid_bot + 4, width=half_w, height=94,
                     preserveAspectRatio=True, anchor="c")
 
     # --- Q3: DATA ANALYSIS & RESULTS ---
     q3_items = [
-        Paragraph("<b>Verification &amp; Statistical Analysis:</b> Prototype performance is evaluated against 5 quantitative criteria across 120 blind trials: per-species <b>confusion matrix</b> (predator catch rate &amp; honeybee lockout %), <b>mean +/- SD reaction time (ms)</b> across speeds (0.2, 0.5, 1.0 m/s), <b>FOMO AI vs. No-AI baseline</b> accuracy, and <b>3-day solar battery voltage</b>.", body),
-        Paragraph("<i>Note: Testing is scheduled prior to the 2/16/2027 freeze; real measured values will replace the [Pending] cells below once all 120 trials are logged.</i>", small),
+        Paragraph("<b>How I Measure Performance:</b> Across all 120 blind runs, I measure: (1) <b>Edge Impulse 20% Test Accuracy</b> &amp; real-tunnel <b>Confusion Matrix</b> (% of each predator caught vs. % of honeybees accidentally blocked), (2) <b>Average +/- SD Reaction Time (ms)</b> at 0.2, 0.5, and 1.0 m/s, (3) <b>Smart FOMO AI vs. Simple No-AI Size Rule</b> (proving why AI is needed when yellowjackets and bees are almost the same size), and (4) <b>3-Day Solar Battery Voltage</b>.", body),
+        Paragraph("<i>Status: Hardware &amp; AI pipeline ready; measured numbers will fill the [Pending] cells below once all 120 trials finish before 2/16/2027.</i>", small),
     ]
-    Frame(mid_x + 5, mid_y + 150, col_w - 10, row_h - q_hdr_h - 152,
+    Frame(mid_x + 5, mid_y + 148, col_w - 10, row_h - q_hdr_h - 150,
           leftPadding=2, rightPadding=2, topPadding=2, bottomPadding=0).addFromList(q3_items, c)
     if os.path.exists(IMG_TEST):
-        c.drawImage(IMG_TEST, mid_x + 6, mid_y + 6, width=col_w - 12, height=142,
+        c.drawImage(IMG_TEST, mid_x + 6, mid_y + 6, width=col_w - 12, height=140,
                     preserveAspectRatio=True, anchor="c")
 
     # --- Q4: DISCUSSION & CONCLUSIONS ---
     q4_items = [
-        Paragraph("<b>Q4: Discussion – Interpretation &amp; Iterations:</b> Running quantized FOMO directly on the STM32H7 eliminates cloud latency and cellular power draw, while the white PLA tunnel and diffused LED ring remove outdoor shadows. Key engineering fixes include enabling the 3.3V LDO (<font name=\"Courier\" size=\"6.9\">nicla::enable3V3LDO()</font>) for reliable MOSFET switching, adding a 1N4007 flyback diode across the solenoid, and sizing the 44 mm tunnel for specimen wing clearance. Unlike chemical sprays or passive traps, ApisSentry is non-chemical, pollinator-safe, off-grid, and detects both active local California wasps and invasive hornets (~$100-$140 build).", body),
-        Paragraph("<b>Q4: Conclusions – Applications &amp; Next Steps:</b> Clamps onto standard Langstroth hive landing boards with a roof solar panel and under-porch catch box to protect backyard/commercial apiaries and provide CDFA-ready early biosecurity against <i>Vespa velutina</i>. Next: complete all 120 blind trials and 3-day solar log, then update Q3 &amp; Q4 with final measured results.", body),
+        Paragraph("<b>Q4: Discussion – Engineering Fixes &amp; Why It Works:</b> Running AI right on the Arduino chip skips slow Wi-Fi delays, and the white tunnel + steady white LED ring stop outdoor shadows from causing false alarms. While designing the circuit, I solved three real hardware issues: turning up the Arduino's trigger pin from 1.8V to 3.3V (<font name=\"Courier\" size=\"6.7\">enable3V3LDO()</font>) so the MOSFET switch turns on reliably, adding a 1N4007 one-way diode so magnet kickback sparks can't hurt the Arduino, and checking 44 mm wing clearance. Unlike poison sprays or sticky traps, ApisSentry is chemical-free, bee-safe, and off-grid (~$100–$140).", body),
+        Paragraph("<b>Q4: Conclusions – Real-World Beehive Use:</b> ApisSentry bolts onto a standard Langstroth beehive landing board like a front porch, with the solar panel on the roof and a ventilated catch box underneath—protecting California hives from local wasps today while standing ready against invasive yellow-legged hornets.", body),
     ]
-    Frame(mid_x + 5, grid_bot + 106, col_w - 10, row_h - q_hdr_h - 108,
+    Frame(mid_x + 5, grid_bot + 104, col_w - 10, row_h - q_hdr_h - 106,
           leftPadding=2, rightPadding=2, topPadding=2, bottomPadding=0).addFromList(q4_items, c)
     if os.path.exists(IMG_ARCH):
-        c.drawImage(IMG_ARCH, mid_x + 8, grid_bot + 4, width=col_w - 16, height=100,
+        c.drawImage(IMG_ARCH, mid_x + 8, grid_bot + 4, width=col_w - 16, height=98,
                     preserveAspectRatio=True, anchor="c")
 
     c.save()
@@ -167,7 +164,6 @@ def build_pptx():
     MUTED = RGBColor(0x33, 0x41, 0x55)
     WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 
-    # Header
     hdr = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.22), Inches(0.20), Inches(10.56), Inches(0.64))
     hdr.fill.solid()
     hdr.fill.fore_color.rgb = NAVY
@@ -188,7 +184,7 @@ def build_pptx():
     r2.font.size = Pt(8.3)
     r2.font.color.rgb = RGBColor(0xDB, 0xEA, 0xFE)
 
-    def add_quad(x, y, w, h, title, bg_rgb, fg_rgb, paragraphs, imgs=None, img_h=Inches(1.50)):
+    def add_quad(x, y, w, h, title, bg_rgb, fg_rgb, paragraphs, imgs=None, img_h=Inches(1.40)):
         box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, x, y, w, h)
         box.fill.solid()
         box.fill.fore_color.rgb = WHITE
@@ -204,7 +200,7 @@ def build_pptx():
         qr = qp.add_run()
         qr.text = title
         qr.font.bold = True
-        qr.font.size = Pt(9.2)
+        qr.font.size = Pt(9.0)
         qr.font.color.rgb = fg_rgb
 
         text_h = h - Inches(0.28) - (img_h + Inches(0.08) if imgs else Inches(0.05))
@@ -213,16 +209,16 @@ def build_pptx():
         ttf.word_wrap = True
         for idx, (lead, txt) in enumerate(paragraphs):
             p = ttf.paragraphs[0] if idx == 0 else ttf.add_paragraph()
-            p.space_after = Pt(2.5)
+            p.space_after = Pt(2.0)
             if lead:
                 rl = p.add_run()
                 rl.text = lead + " "
                 rl.font.bold = True
-                rl.font.size = Pt(7.8)
+                rl.font.size = Pt(7.4)
                 rl.font.color.rgb = DARK
             rt = p.add_run()
             rt.text = txt
-            rt.font.size = Pt(7.6)
+            rt.font.size = Pt(7.3)
             rt.font.color.rgb = MUTED
 
         if imgs:
@@ -239,46 +235,48 @@ def build_pptx():
              "Q1: INTRODUCTION – Engineering Problem & Goal",
              RGBColor(0xEF, 0xF6, 0xFF), NAVY,
              [
-                 ("Engineering Problem:", "Honeybees pollinate ~1 in 3 bites of food, yet Southern California hives are raided by Western yellowjackets and European paper wasps, while invasive yellow-legged hornets threaten California orchards. Traps kill pollinators and orchards lack Wi-Fi/power."),
-                 ("Prior Work:", "Builds on VespAI (2024) and hive-gate concepts to test a standalone solar AI tunnel against local and invasive pests."),
-                 ("Goal & Hypothesis:", "Close a trapdoor on >=90% of predators in <100 ms (stretch: 60 ms) and block <5% of honeybees using on-device FOMO TinyML."),
+                 ("The Problem:", "Honeybees pollinate ~1 in 3 bites of food. In Southern California, Western yellowjackets and European paper wasps raid hives every summer/fall, while invasive yellow-legged hornets threaten California orchards. Sprays/traps hurt bees, and orchards lack Wi-Fi or outlets."),
+                 ("Prior Research:", "Builds on hornet cameras (VespAI, 2024) and hive-gate ideas to test one standalone solar AI gate against both local wasps and invasive hornets."),
+                 ("Goal & Hypothesis:", "Run on-chip AI (no Wi-Fi lag) to drop a trapdoor on >=90% of predators in <100 ms (stretch: 60 ms) while blocking <5% of honeybees."),
              ],
-             imgs=[IMG_HIVE], img_h=Inches(1.52))
+             imgs=[IMG_HIVE], img_h=Inches(1.45))
 
     add_quad(Inches(0.22), Inches(4.56), qw, qh,
-             "Q2: Methodology – Prototype Design & Testing Protocol",
+             "Q2: Methodology – Hardware Design, AI/ML Training & Testing",
              RGBColor(0xF0, 0xFD, 0xF4), RGBColor(0x16, 0x65, 0x34),
              [
-                 ("Prototype Design:", "3D-printed white PLA tunnel (160x50x32 mm, 44x26 mm inside), 45 mm chimney, 5V white LED ring, Arduino Nicla Vision, 50x38 mm hinged trapdoor + 5V solenoid (MOSFET + 1N4007 diode), 1.5W solar + TP4056 + 18650 + MT3608 5V boost."),
-                 ("AI & Blind Tests:", "4-class INT8 FOMO (~800 images). 120 blind trials (60 bee, 20 per predator) on notched white sleds towed on a 50 cm track (0.2, 0.5, 1.0 m/s) across 3 light levels, vs. No-AI baseline; plus 3-day solar log."),
+                 ("Hardware Parts:", "White PLA tunnel (160x50x32 mm) holds Arduino Nicla Vision 45 mm up + 5V white LED ring. Downstream 50x38 mm trapdoor is pulled by a 5V solenoid via IRF520 MOSFET + 1N4007 diode, powered by 1.5W solar + TP4056 + 18650 battery + MT3608 5V booster in the Side Box."),
+                 ("AI/ML Training:", "Edge Impulse FOMO (MobileNetV2 0.35, INT8 <200 KB, ~33 ms on 96x96 grayscale; 80/20 split, 60 epochs, 80% cutoff) trained on ~400 public photos (Roboflow/VespAI, Zenodo, iNaturalist) + ~400 real tunnel frames."),
+                 ("120 Blind Trials:", "60 bees & 60 predators on notched white sleds (0.2, 0.5, 1.0 m/s; 3 light levels) vs. a simple No-AI Size Rule + 3-day solar log."),
              ],
-             imgs=[IMG_3D, IMG_WIRE], img_h=Inches(1.62))
+             imgs=[IMG_3D, IMG_WIRE], img_h=Inches(1.32))
 
     add_quad(Inches(5.50), Inches(0.84), qw, qh,
              "Q3: Data Analysis & Results – Criteria & 120-Trial Matrix",
              RGBColor(0xFE, 0xFC, 0xE8), RGBColor(0x85, 0x4D, 0x0E),
              [
-                 ("Verification Plan:", "Per-species confusion matrix (catch rate & honeybee lockout %), mean +/- SD latency (ms) across 3 speeds, FOMO AI vs. No-AI baseline, and 3-day solar voltage."),
-                 ("Status:", "Editable template — enter final 120-trial results before the 2/16/2027 freeze."),
+                 ("What I Measure:", "(1) Edge Impulse 20% test accuracy & 120-trial confusion matrix, (2) Average +/- SD reaction time (ms), (3) Smart FOMO AI vs. Simple No-AI Size Rule, and (4) 3-day solar voltage."),
+                 ("Status:", "Editable template — enter real measured numbers after testing (before 2/16/2027)."),
              ],
-             imgs=[IMG_TEST], img_h=Inches(2.15))
+             imgs=[IMG_TEST], img_h=Inches(2.12))
 
     add_quad(Inches(5.50), Inches(4.56), qw, qh,
-             "Q4: Discussion & Conclusions – Interpretation & Applications",
+             "Q4: Discussion & Conclusions – Why It Works & Real-World Use",
              RGBColor(0xFA, 0xF5, 0xFF), RGBColor(0x6B, 0x21, 0xA8),
              [
-                 ("Q4: Discussion:", "On-device FOMO removes cloud lag; white tunnel + diffused LED remove shadows. Key fixes: 3.3V LDO enable (nicla::enable3V3LDO()), 1N4007 flyback diode, 44 mm wing clearance. Non-chemical, selective, off-grid (~$100-$140)."),
-                 ("Q4: Conclusions:", "Clamps onto Langstroth hive landing boards with roof solar panel & under-porch catch box for apiaries and CDFA early-detection biosecurity. Next: complete 120 blind trials + 3-day solar log."),
+                 ("Q4: Discussion:", "On-chip AI skips Wi-Fi lag; white tunnel + LED ring stop shadow errors. Key fixes: boosting trigger pin from 1.8V to 3.3V (enable3V3LDO), 1N4007 one-way diode to block magnet sparks, and 44 mm wing clearance. Chemical-free, bee-safe, off-grid (~$100-$140)."),
+                 ("Q4: Conclusions:", "Bolts onto Langstroth hive landing boards with a roof solar panel & under-porch catch box to protect California hives from local wasps today and invasive hornets tomorrow."),
              ],
-             imgs=[IMG_ARCH], img_h=Inches(1.42))
+             imgs=[IMG_ARCH], img_h=Inches(1.38))
 
-    try:
-        prs.save(pptx_path)
-        print("Saved PPTX:", pptx_path)
-    except PermissionError:
-        alt_path = pptx_path.replace(".pptx", "_v2.pptx")
-        prs.save(alt_path)
-        print("Original locked; saved PPTX:", alt_path)
+    candidates = [pptx_path] + [pptx_path.replace(".pptx", f"_v{i}.pptx") for i in range(2, 10)]
+    for path in candidates:
+        try:
+            prs.save(path)
+            print("Saved PPTX:", path)
+            break
+        except PermissionError:
+            continue
 
 
 if __name__ == "__main__":

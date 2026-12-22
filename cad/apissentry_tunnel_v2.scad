@@ -1,25 +1,23 @@
 // ============================================================================
-// ApisSentry v2: 200mm Optical Flight Tunnel + Flip-Up Ceiling-Sealing Gate (\)
-//                + Side Electronics Box + One-Way V-Funnel Baffle
+// ApisSentry v2 (Complete Printable Set):
+//   1. tunnel_body       — 200mm Flight Tunnel (fits 70mm Adafruit #5138 LED Ring!)
+//   2. camera_lid        — Top Mount for Arduino Nicla Vision (22.86x22.86 mm)
+//   3. diffuser_ring     — Translucent LED Diffuser + 50mm/70mm Ring Shelf
+//   4. flip_up_gate      — 50x38mm Flip-Up Ceiling-Sealing Diverter Gate (31.3 deg)
+//   5. one_way_funnel    — Snap-In One-Way V-Funnel Baffle
+//   6. side_elec_box     — Side Electronics Box (fits 18650, TP4056, MT3608, IRF520)
+//   7. side_elec_lid     — Snap/Screw Cover Lid for Side Electronics Box
+//   8. catch_box         — Slide-On Ventilated Predator Catch Box
 // Units: Millimeters (mm)
 // Author: Parth Rakshit (Grade 7, Cope Middle School — SIMSEF JR-ROBO-094)
 // ============================================================================
-// Engineering Iteration v1 -> v2:
-//   v1 used a downward-dropping floor flap, which left the 44x26 mm upper airway
-//   open for flying wasps/hornets. v2 hinges the 50x38 mm floor flap at its
-//   REAR edge and flips it UP 31.3 degrees (\) against a ceiling stop lip—
-//   sealing 100% of the tunnel floor-to-ceiling while uncovering the floor
-//   chute and deflecting flying predators downward through a one-way V-funnel!
-// ============================================================================
 
-// Options: "all_exploded", "tunnel_body", "camera_lid", "diffuser_ring",
-//          "flip_up_gate", "one_way_funnel"
-part = "all_exploded";
+part = "all_exploded"; // ["all_exploded","tunnel_body","camera_lid","diffuser_ring","flip_up_gate","one_way_funnel","side_elec_box","side_elec_lid","catch_box"]
 
 $fn = 72;
 
-// --- Core Tunnel Dimensions (200 mm total -> 80 mm camera-to-gate runway) ---
-tunnel_len      = 200.0;  // Total tunnel length (fits standard 220x220 mm bed)
+// --- Core Tunnel Dimensions (200 mm total — fits standard 220x220 mm print beds) ---
+tunnel_len      = 200.0;
 tunnel_w_in     = 44.0;   // Internal flight channel width
 tunnel_h_in     = 26.0;   // Internal flight channel height
 wall_t          = 3.0;
@@ -28,28 +26,33 @@ floor_t         = 3.0;
 tunnel_w_out    = tunnel_w_in + 2 * wall_t;         // 50.0 mm
 tunnel_h_out    = floor_t + tunnel_h_in + wall_t;   // 32.0 mm
 
-// --- 1. Optical Sensing Zone (45 mm Focal Height) ---
-sense_x         = 40.0;   // Camera center 40 mm from entrance
-focal_height    = 45.0;   // Lens height above tunnel floor
-dome_id         = 51.0;
-dome_od         = dome_id + 2 * wall_t;             // 57.0 mm
-aperture_d      = 42.0;
+// --- 1. Optical Sensing Chimney (sized for real 70mm OD Adafruit #5138 LED Ring!) ---
+sense_x         = 44.0;   // Camera center 44 mm from front entrance
+focal_height    = 45.0;   // Nicla Vision lens 45 mm above tunnel floor
+dome_id         = 71.6;   // 70.0 mm LED Ring + 1.6 mm clearance
+dome_od         = dome_id + 2 * wall_t;             // 77.6 mm
+aperture_d      = 42.0;   // Viewing aperture into 44 mm tunnel
 
-// --- Arduino Nicla Vision PCB ---
-nicla_size      = 23.4;
+// --- Arduino Nicla Vision PCB (22.86 x 22.86 mm) ---
+nicla_size      = 23.6;   // +0.74 mm FDM pocket tolerance
 nicla_hole_span = 19.0;
-lens_hole_d     = 14.0;
+lens_hole_d     = 15.0;
 
-// --- 2. Downstream Flip-Up Diverter Gate (\, 80 mm runway from camera!) ---
-//   sqrt(50^2 - 26^2) = 42.7 mm horizontal span at 31.3 deg upward ceiling seal
-flap_x_start    = 120.0;  // Front edge when lying flat on floor
-flap_x_end      = 170.0;  // Rear hinge end (near hive exit)
+// --- 2. Downstream Flip-Up Diverter Gate (\, 76 mm runway from camera!) ---
+flap_x_start    = 120.0;
+flap_x_end      = 170.0;
 flap_len        = flap_x_end - flap_x_start;        // 50.0 mm
 flap_w_cutout   = 38.0;
-flap_t          = 1.5;
+flap_t          = 1.6;
 pivot_x         = flap_x_end - 1.5;                 // 168.5 mm rear floor hinge
-pivot_z         = floor_t - flap_t / 2;             // 2.25 mm
-pin_d           = 2.0;    // 2.0 mm stainless steel hinge axle
+pivot_z         = floor_t - flap_t / 2;             // 2.20 mm
+pin_d           = 2.0;    // 2.0 mm stainless steel hinge axle (cut to 56 mm)
+
+// --- 3. Side Electronics Box (fits 18650 holder + TP4056 + MT3608 + IRF520) ---
+sbox_len        = 92.0;   // 86 mm inner length (fits 77.5 mm 18650 holder)
+sbox_h          = 60.0;   // 54 mm inner height
+sbox_depth      = 29.0;   // 26 mm inner depth
+sbox_x0         = 102.0;  // Mounted along rear-right tunnel wall
 
 // ============================================================================
 // PART SELECTOR
@@ -58,13 +61,15 @@ if (part == "all_exploded") {
     color("WhiteSmoke")  tunnel_body();
     color("SeaGreen")    translate([0, 0, 26]) camera_lid();
     color("LightYellow") translate([0, 0, 12]) diffuser_ring();
-    // Show gate flipped UP 31.3 deg (\) in preview!
     color("Crimson")
         translate([pivot_x, 0, pivot_z])
             rotate([0, 31.3, 0])
                 translate([-pivot_x, 0, -pivot_z])
                     flip_up_gate();
-    color("LightSkyBlue", 0.75) translate([0, 0, -24]) one_way_funnel();
+    color("LightSkyBlue", 0.8) translate([0, 0, -20]) one_way_funnel();
+    color("Gainsboro")   translate([0, 18, 0]) side_elec_box();
+    color("Silver", 0.7) translate([0, 52, 0]) side_elec_lid();
+    color("AliceBlue", 0.75) translate([0, 0, -68]) catch_box();
 } else if (part == "tunnel_body") {
     tunnel_body();
 } else if (part == "camera_lid") {
@@ -75,84 +80,106 @@ if (part == "all_exploded") {
     flip_up_gate();
 } else if (part == "one_way_funnel") {
     one_way_funnel();
+} else if (part == "side_elec_box") {
+    side_elec_box();
+} else if (part == "side_elec_lid") {
+    side_elec_lid();
+} else if (part == "catch_box") {
+    catch_box();
 }
 
 // ============================================================================
-// MODULE 1: 200mm OPTICAL TUNNEL + CEILING STOP LIP + SIDE ELECTRONICS MOUNT
+// MODULE 1: 200mm OPTICAL TUNNEL + CEILING STOP LIP + SOLENOID BRACKET
 // ============================================================================
 module tunnel_body() {
     difference() {
         union() {
-            // Main tunnel shell
+            // Main rectangular flight tunnel
             translate([0, -tunnel_w_out / 2, 0])
                 cube([tunnel_len, tunnel_w_out, tunnel_h_out]);
 
-            // Optical chimney
-            translate([sense_x, 0, floor_t])
-                cylinder(h = focal_height, d = dome_od);
+            // 77.6 mm OD Optical Chimney (tapers cleanly from tunnel roof)
+            translate([sense_x, 0, floor_t + tunnel_h_in - 1])
+                cylinder(h = focal_height - tunnel_h_in + 1, d = dome_od);
 
-            // Under-floor drop chute collar (holds one-way V-funnel & catch box)
-            translate([flap_x_start - 3, -(flap_w_cutout / 2 + wall_t), -18])
-                cube([flap_len + 6, flap_w_cutout + 2 * wall_t, 18 + floor_t]);
+            // Under-floor drop chute collar + slide-on catch-box side rails
+            translate([flap_x_start - 3, -(flap_w_cutout / 2 + wall_t), -16])
+                cube([flap_len + 6, flap_w_cutout + 2 * wall_t, 16 + floor_t]);
+            // Catch-box T-rail lips along bottom of chute collar
+            translate([flap_x_start - 3, -(flap_w_cutout / 2 + wall_t + 2.5), -16])
+                cube([flap_len + 6, flap_w_cutout + 2 * wall_t + 5.0, 2.6]);
 
-            // Rear solenoid bracket (pulls bottom lever horn backward to flip gate UP)
-            translate([pivot_x + 4, -10, -16])
-                cube([24, 20, 16 + floor_t]);
+            // Under-floor 5V Mini Solenoid bracket (fits Adafruit #412: 20.3x12.2 mm)
+            translate([pivot_x + 4, -10, -15])
+                cube([24, 20, 15 + floor_t]);
 
-            // Hive front wall & landing-board mounting flanges
-            translate([tunnel_len - wall_t, -(tunnel_w_out / 2 + 12), -8])
-                cube([wall_t, tunnel_w_out + 24, tunnel_h_out + 18]);
+            // Rear Beehive Landing-Board & Wall Mounting Flanges
+            translate([tunnel_len - wall_t, -(tunnel_w_out / 2 + 12), -6])
+                cube([wall_t, tunnel_w_out + 24, tunnel_h_out + 16]);
         }
 
         // A. Flight channel
         translate([-1, -tunnel_w_in / 2, floor_t])
             cube([tunnel_len + 2, tunnel_w_in, tunnel_h_in]);
 
-        // B. LED ring pocket & camera aperture
-        translate([sense_x, 0, floor_t + tunnel_h_in])
-            cylinder(h = focal_height - tunnel_h_in + 1, d = dome_id);
-        translate([sense_x, 0, floor_t + tunnel_h_in - 2])
-            cylinder(h = 6, d = aperture_d);
+        // B. 71.6 mm ID LED ring pocket + conical light aperture into tunnel
+        translate([sense_x, 0, floor_t + tunnel_h_in + 2.0])
+            cylinder(h = focal_height - tunnel_h_in + 2, d = dome_id);
+        translate([sense_x, 0, floor_t + tunnel_h_in - 1.5])
+            cylinder(h = 4.0, d1 = aperture_d, d2 = 52.0);
 
-        // C. Floor chute opening under Flip-Up Gate
-        translate([flap_x_start, -flap_w_cutout / 2, -20])
-            cube([flap_len, flap_w_cutout, 20 + floor_t + 0.5]);
+        // C. Wire exit notch at rear of chimney (for LED ring & camera wires)
+        translate([sense_x + 15, tunnel_w_out / 2 - 4, floor_t + tunnel_h_in + 3])
+            cube([28, 16, 12]);
 
-        // D. Clearance slot behind hinge for downward solenoid pull-lever horn
-        translate([pivot_x - 3, -4.5, -18])
-            cube([10, 9.0, 18 + floor_t + 1]);
+        // D. Floor chute opening under Flip-Up Gate
+        translate([flap_x_start, -flap_w_cutout / 2, -18])
+            cube([flap_len, flap_w_cutout, 18 + floor_t + 0.5]);
 
-        // E. Rear floor hinge pin holes (2.3 mm for 2.0 mm steel rod)
+        // E. Clearance slot behind rear hinge for downward solenoid pull-lever horn
+        translate([pivot_x - 3, -4.5, -17])
+            cube([10, 9.0, 17 + floor_t + 1]);
+
+        // F. Rear floor hinge axle holes (2.3 mm for 2.0 mm steel rod)
         translate([pivot_x, 0, pivot_z])
             rotate([90, 0, 0])
-                cylinder(h = tunnel_w_out + 30, d = pin_d + 0.3, center = true);
+                cylinder(h = tunnel_w_out + 10, d = pin_d + 0.3, center = true);
 
-        // F. Solenoid M3 mounting holes
-        for (dx = [7, 19]) {
-            translate([pivot_x + 4 + dx, 0, -18])
-                cylinder(h = 22, d = 3.2);
+        // G. Solenoid M2/M2.5 screw slots + zip-tie slots on under-floor bracket
+        for (dx = [6, 18]) {
+            translate([pivot_x + 4 + dx, 0, -17])
+                cylinder(h = 20, d = 2.6);
+            // Zip-tie pass-through slot so ANY mini 5V solenoid straps down tight!
+            translate([pivot_x + 2 + dx, -12, -6])
+                cube([3.5, 24, 2.2]);
         }
 
-        // G. Four 4.2 mm beehive mounting flange screw holes
-        for (side = [-1, 1], hz = [6, tunnel_h_out + 2]) {
+        // H. Two M3 mounting holes on right tunnel wall for Side Electronics Box
+        for (sx = [sbox_x0 + 14, sbox_x0 + sbox_len - 14]) {
+            translate([sx, tunnel_w_out / 2 - 5, floor_t + tunnel_h_in / 2])
+                rotate([-90, 0, 0])
+                    cylinder(h = 10, d = 3.2);
+        }
+
+        // I. Four 4.2 mm beehive mounting flange screw holes
+        for (side = [-1, 1], hz = [6, tunnel_h_out + 3]) {
             translate([tunnel_len - wall_t - 1, side * (tunnel_w_out / 2 + 6), hz])
                 rotate([0, 90, 0])
                     cylinder(h = wall_t + 2, d = 4.2);
         }
     }
 
-    // Floor rest lip at front edge (supports gate flat at 0 deg when bees walk over)
+    // Front floor rest lip (holds gate flat at 0 deg when bees walk over)
     translate([flap_x_start, -flap_w_cutout / 2, 0])
         cube([2.2, flap_w_cutout, floor_t - flap_t - 0.15]);
 
-    // Ceiling seal stop lip (stops upward-flipping gate at 31.3 deg \, sealing ceiling!)
-    // At 31.3 deg, front tip reaches x = pivot_x - 48.5*cos(31.3) = 168.5 - 41.4 = 127.1 mm
+    // Ceiling seal stop lip (stops upward-flipping gate at 31.3 deg \, sealing 100%!)
     translate([125.0, -tunnel_w_in / 2, floor_t + tunnel_h_in - 2.2])
         cube([3.0, tunnel_w_in, 2.2]);
 }
 
 // ============================================================================
-// MODULE 2: NICLA VISION TOP LID
+// MODULE 2: NICLA VISION TOP LID (fits 77.6 mm OD chimney)
 // ============================================================================
 module camera_lid() {
     lid_z = floor_t + focal_height;
@@ -160,91 +187,173 @@ module camera_lid() {
         difference() {
             union() {
                 cylinder(h = 4.5, d = dome_od);
-                translate([0, 0, -3.0]) cylinder(h = 3.0, d = dome_id - 0.5);
+                translate([0, 0, -3.0]) cylinder(h = 3.0, d = dome_id - 0.6);
             }
             translate([0, 0, -4]) cylinder(h = 10, d = lens_hole_d);
-            translate([-nicla_size / 2, -nicla_size / 2, 2.0])
+            translate([-nicla_size / 2, -nicla_size / 2, 1.8])
                 cube([nicla_size, nicla_size, 3.5]);
-            translate([nicla_size / 2 - 2, -6.0, 1.5]) cube([20, 12.0, 5.0]);
+            // USB-C & wire exit slot
+            translate([nicla_size / 2 - 2, -6.5, 1.2]) cube([30, 13.0, 5.0]);
             for (sx = [-1, 1], sy = [-1, 1]) {
                 translate([sx * nicla_hole_span / 2, sy * nicla_hole_span / 2, -2])
-                    cylinder(h = 6, d = 1.8);
+                    cylinder(h = 6, d = 1.9);
             }
         }
     }
 }
 
 // ============================================================================
-// MODULE 3: TRANSLUCENT LED DIFFUSER RING
+// MODULE 3: DIFFUSER RING (fits 70mm Adafruit #5138 LED Ring!)
 // ============================================================================
 module diffuser_ring() {
-    translate([sense_x, 0, floor_t + tunnel_h_in + 0.2]) {
+    translate([sense_x, 0, floor_t + tunnel_h_in + 2.2]) {
         difference() {
-            cylinder(h = 1.2, d = dome_id - 0.6);
-            translate([0, 0, -1]) cylinder(h = 3.2, d = 36.0);
+            cylinder(h = 1.0, d = dome_id - 0.8);
+            translate([0, 0, -1]) cylinder(h = 3.0, d = 40.0);
         }
     }
 }
 
 // ============================================================================
-// MODULE 4: FLIP-UP CEILING-SEALING DIVERTER GATE (\) + BOTTOM LEVER HORN
+// MODULE 4: FLIP-UP CEILING-SEALING DIVERTER GATE (\) + BOTTOM PULL HORN
 // ============================================================================
 module flip_up_gate() {
     flap_w = flap_w_cutout - 0.8;
-
     difference() {
         union() {
-            // Main flat plate (lies flush in floor when OFF; flips UP 31.3 deg when ON)
             translate([flap_x_start + 0.4, -flap_w / 2, floor_t - flap_t])
                 cube([flap_len - 0.4, flap_w, flap_t]);
-
-            // Rear floor pivot barrel
             translate([pivot_x, 0, pivot_z])
                 rotate([90, 0, 0])
                     cylinder(h = flap_w, d = 4.2, center = true);
-
-            // Downward lever horn beneath rear hinge:
-            // Pulling this horn BACKWARD (+X) pivots the front of the gate UPWARD!
+            // Downward pull horn below rear hinge
             translate([pivot_x - 2.0, -3.5, pivot_z - 11.5])
                 cube([4.5, 7.0, 11.5]);
         }
-
-        // 2.0 mm steel hinge pin bore
         translate([pivot_x, 0, pivot_z])
             rotate([90, 0, 0])
-                cylinder(h = flap_w + 4, d = pin_d + 0.25, center = true);
-
-        // 1.8 mm linkage wire hole in bottom lever horn (connects to 5V solenoid plunger)
+                cylinder(h = flap_w + 4, d = pin_d + 0.3, center = true);
         translate([pivot_x + 0.2, 0, pivot_z - 9.0])
             rotate([90, 0, 0])
-                cylinder(h = 12, d = 1.8, center = true);
-
-        // Tiny 1.5 mm center thread V-notch at front tip for benchtop fishing line
-        translate([flap_x_start - 0.5, -0.75, floor_t - flap_t - 0.5])
-            cube([4.0, 1.5, flap_t + 1.0]);
+                cylinder(h = 12, d = 1.9, center = true);
+        // 1.5 mm center fishing-line V-notch
+        translate([flap_x_start - 0.5, -0.8, floor_t - flap_t - 0.5])
+            cube([4.0, 1.6, flap_t + 1.0]);
     }
 }
 
 // ============================================================================
-// MODULE 5: ONE-WAY V-FUNNEL BAFFLE (SNAPS INTO DROP CHUTE TOP OF CATCH BOX)
+// MODULE 5: ONE-WAY V-FUNNEL BAFFLE (DROPS INTO TOP OF CATCH BOX)
 // ============================================================================
 module one_way_funnel() {
-    // Wide 50x38 mm top rim tapering down to a narrow 34x14 mm slot 16 mm inside box
-    // Hornets slide/drop straight in, but cannot fly back out around the overhanging cone!
     cx = (flap_x_start + flap_x_end) / 2;
-    translate([cx, 0, -18]) {
+    translate([cx, 0, -16]) {
         difference() {
             hull() {
-                translate([0, 0, -0.5])
-                    cube([flap_len + 4, flap_w_cutout + 4, 1.0], center = true);
-                translate([0, 0, -15.5])
-                    cube([34.0, 16.0, 1.0], center = true);
+                translate([0, 0, -0.5]) cube([flap_len + 4, flap_w_cutout + 4, 1.2], center = true);
+                translate([0, 0, -15.5]) cube([34.0, 16.0, 1.2], center = true);
             }
             hull() {
-                translate([0, 0, 0.5])
-                    cube([flap_len - 1, flap_w_cutout - 1, 1.0], center = true);
-                translate([0, 0, -16.5])
-                    cube([31.0, 13.0, 1.0], center = true);
+                translate([0, 0, 0.5]) cube([flap_len - 1.5, flap_w_cutout - 1.5, 1.2], center = true);
+                translate([0, 0, -16.5]) cube([30.5, 12.5, 1.2], center = true);
+            }
+        }
+    }
+}
+
+// ============================================================================
+// MODULE 6: SIDE ELECTRONICS BOX (BOLTS TO RIGHT WALL OF TUNNEL)
+// ============================================================================
+module side_elec_box() {
+    y0 = tunnel_w_out / 2;
+    z0 = -12.0;
+    difference() {
+        union() {
+            translate([sbox_x0, y0, z0])
+                cube([sbox_len, sbox_depth, sbox_h]);
+            // Four corner M3 lid-mounting ears
+            for (ex = [sbox_x0 - 5, sbox_x0 + sbox_len], ez = [z0 + 4, z0 + sbox_h - 12]) {
+                translate([ex, y0 + sbox_depth - 6, ez])
+                    cube([5, 6, 8]);
+            }
+        }
+        // Hollow interior (86 x 26 x 54 mm)
+        translate([sbox_x0 + 3, y0 + 3, z0 + 3])
+            cube([sbox_len - 6, sbox_depth, sbox_h - 6]);
+        // Two M3 holes through back wall to bolt onto tunnel right wall
+        for (sx = [sbox_x0 + 14, sbox_x0 + sbox_len - 14]) {
+            translate([sx, y0 - 1, floor_t + tunnel_h_in / 2])
+                rotate([-90, 0, 0])
+                    cylinder(h = 6, d = 3.2);
+        }
+        // Top solar cable grommet slot (6.5 mm) + left chimney-wire entry slot + bottom solenoid wire slot
+        translate([sbox_x0 + sbox_len - 18, y0 + 12, z0 + sbox_h - 4])
+            cylinder(h = 8, d = 6.5);
+        translate([sbox_x0 - 1, y0 + 5, z0 + sbox_h - 18])
+            cube([6, 12, 10]);
+        translate([sbox_x0 + 25, y0 + 5, z0 - 1])
+            cube([14, 10, 6]);
+        // Corner ear M3 pilot holes
+        for (ex = [sbox_x0 - 2.5, sbox_x0 + sbox_len + 2.5], ez = [z0 + 8, z0 + sbox_h - 8]) {
+            translate([ex, y0 + sbox_depth - 7, ez])
+                rotate([-90, 0, 0])
+                    cylinder(h = 9, d = 2.7);
+        }
+    }
+}
+
+// ============================================================================
+// MODULE 7: SIDE ELECTRONICS BOX LID
+// ============================================================================
+module side_elec_lid() {
+    y0 = tunnel_w_out / 2 + sbox_depth;
+    z0 = -12.0;
+    difference() {
+        union() {
+            translate([sbox_x0, y0, z0])
+                cube([sbox_len, 2.4, sbox_h]);
+            for (ex = [sbox_x0 - 5, sbox_x0 + sbox_len], ez = [z0 + 4, z0 + sbox_h - 12]) {
+                translate([ex, y0, ez])
+                    cube([5, 2.4, 8]);
+            }
+        }
+        for (ex = [sbox_x0 - 2.5, sbox_x0 + sbox_len + 2.5], ez = [z0 + 8, z0 + sbox_h - 8]) {
+            translate([ex, y0 - 1, ez])
+                rotate([-90, 0, 0])
+                    cylinder(h = 6, d = 3.2);
+        }
+    }
+}
+
+// ============================================================================
+// MODULE 8: SLIDE-ON VENTILATED PREDATOR CATCH BOX
+// ============================================================================
+module catch_box() {
+    cb_l = 72.0;
+    cb_w = 54.0;
+    cb_h = 56.0;
+    cx = (flap_x_start + flap_x_end) / 2;
+    translate([cx - cb_l / 2, -cb_w / 2, -16 - cb_h]) {
+        difference() {
+            union() {
+                cube([cb_l, cb_w, cb_h]);
+                // Top C-channel rails that slide onto tunnel drop-chute T-rail!
+                translate([0, -2.5, cb_h - 3.0]) cube([cb_l, cb_w + 5.0, 5.8]);
+            }
+            // Hollow catch chamber
+            translate([2.4, 2.4, 2.4])
+                cube([cb_l - 4.8, cb_w - 4.8, cb_h + 4]);
+            // T-rail groove (slides from front +X onto chute collar)
+            translate([-1, (cb_w - (flap_w_cutout + 2 * wall_t + 5.6)) / 2, cb_h - 0.3])
+                cube([cb_l - 3, flap_w_cutout + 2 * wall_t + 5.6, 3.2]);
+            translate([-1, (cb_w - (flap_w_cutout + 2 * wall_t + 0.8)) / 2, cb_h + 1.5])
+                cube([cb_l + 2, flap_w_cutout + 2 * wall_t + 0.8, 4.0]);
+            // 2.0 mm air-ventilation slits on all walls (narrower than any bee/wasp!)
+            for (vx = [10 : 8 : cb_l - 10]) {
+                translate([vx, -1, 10]) cube([2.0, cb_w + 2, cb_h - 20]);
+            }
+            for (vy = [12 : 8 : cb_w - 12]) {
+                translate([-1, vy, 10]) cube([cb_l + 2, 2.0, cb_h - 20]);
             }
         }
     }

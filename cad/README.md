@@ -1,22 +1,24 @@
-# CAD & 3D Printing Guide (Version 2 — Flip-Up Ceiling-Sealing Diverter)
+# CAD & Ready-to-Print STL Files (`cad/stl/`)
 
-## Files
-- **`apissentry_tunnel_v2.scad`** — Complete 200 mm optical flight tunnel (`44 x 26 mm` inside), 45 mm camera chimney (`x = 40 mm`), `80 mm` reaction runway, **Flip-Up Ceiling-Sealing Diverter Gate** (`50 x 38 x 1.5 mm`, pivots **UP 31.3 degrees** `\` from rear floor hinge against a ceiling stop lip to block 100% of flying AND crawling predators while uncovering the floor chute), and **One-Way V-Funnel Baffle** for the catch box.
-- **`calibration_spools_and_sleds.scad`** — Parametric 32 mm spool, 64 mm spool, and four rear-notched white PLA specimen towing sleds.
+All 9 3D-printable components for **ApisSentry v2 (200 mm Optical Tunnel + 31° Flip-Up Ceiling-Sealing Diverter Gate + 70 mm Adafruit `#5138` LED Chimney + Side Electronics Box + Ventilated Catch Box + Speed Track Spools/Sleds)** are pre-exported as **watertight `.STL` files** inside `cad/stl/`.
 
-## Why Version 2 Flips UP Instead of Dropping Down
-- In **Version 1**, a downward-opening floor trapdoor left the `44 x 26 mm` upper tunnel airway wide open, meaning a flying wasp or hornet could fly right over the hole into the beehive.
-- In **Version 2**, pulling the bottom lever horn behind the rear floor hinge flips the `50 mm` flap **UP 31.3 degrees (`\`)** against a ceiling stop lip—sealing the entire tunnel floor-to-ceiling while deflecting flying hornets downward through the **One-Way V-Funnel** into the catch box. Gravity + the solenoid spring snap it back flat on the floor when power turns off.
+## Ready-to-Slice STL Files (`cad/stl/`)
 
-## Slicer Settings
-- **Filament:** White PLA 1.75 mm (matches the white tunnel floor so the overhead AI camera focuses on insect stripes and body shapes; print `diffuser_ring` in translucent/thin white PLA)
-- **Layer height:** 0.20 mm
-- **Infill:** 20%
-- **Supports:** Touching buildplate only for `tunnel_body` (none needed for spools, sleds, lid, diffuser, gate, or V-funnel)
+| STL File | Dimensions (mm) | Supports? | Description |
+| :--- | :---: | :---: | :--- |
+| `1_tunnel_body_200mm.stl` | `200 × 78 × 64` | Touching buildplate | Main 200 mm flight tunnel (`44×26` inside), `71.6 mm` ID pocket for 70 mm Adafruit `#5138` LED ring, ceiling seal stop lip, drop-chute T-rails, & solenoid bracket |
+| `2_camera_lid_nicla.stl` | `78 × 78 × 8` | None | Pre-flipped chimney cap for Arduino Nicla Vision (`22.86×22.86 mm`) |
+| `3_led_diffuser_ring.stl` | `71 × 71 × 1.0` | None | Thin white PLA light-diffusing disc below the 70 mm LED ring |
+| `4_flip_up_diverter_gate.stl` | `51 × 37 × 14` | None | Rear-hinged `31°` Flip-Up Diverter Gate with downward solenoid pull horn & 1.5 mm fishing-line V-notch |
+| `5_one_way_v_funnel.stl` | `54 × 42 × 16` | None | Snap-in one-way V-funnel baffle at top of catch box |
+| `6_side_electronics_box.stl` | `102 × 60 × 29` | None | Side enclosure fitting `18650` holder, `TP4056`, `MT3608`, & `IRF520` |
+| `7_side_electronics_lid.stl` | `102 × 60 × 2.4` | None | 4-ear cover lid for the Side Electronics Box |
+| `8_ventilated_catch_box.stl` | `72 × 59 × 59` | None | Slide-on under-porch catch box with 2.0 mm air slits |
+| `9_test_spools_and_sleds.stl` | `118 × 96 × 16` | None | `32 mm` & `64 mm` TT-motor speed spools + 4 notched blind-trial sleds |
 
-## Blind-Trial Sled Notch Key
-Tactile notches on the rear edge identify specimens without dark ink labels that could bias the camera:
-- **1 notch:** Western honeybee (*Apis mellifera*)
-- **2 notches:** Western yellowjacket (*Vespula pensylvanica*)
-- **3 notches:** European paper wasp (*Polistes dominula*)
-- **4 notches:** Yellow-legged hornet (*Vespa velutina*)
+![ApisSentry 3D Printable STL Parts](../docs/images/apissentry-3d-print-parts.png)
+
+## Parametric Source Files
+- `apissentry_tunnel_v2.scad` — OpenSCAD source for parts 1–8.
+- `calibration_spools_and_sleds.scad` — OpenSCAD source for part 9.
+- `build_stl_files.py` — Python `manifold3d` + `trimesh` generator verifying 100% watertight STL geometry.

@@ -10,10 +10,10 @@ Build the entire **ApisSentry** electronic system with **zero soldering** using 
 
 ## 1. What the "Other Two" Solder-Free Parts Actually Do (Simple Explanation)
 
-### Part A — `18650 Battery Shield V3` ([Amazon `B07HC4SF76`](https://www.amazon.com/dp/B07HC4SF76)) + `USB-A 5V 2-Wire Pigtail` ([Amazon `B0BS6WHP3R`](https://www.amazon.com/dp/B0BS6WHP3R))
+### Part A — `18650 Battery Shield V3` ([ACEIRMC `B0DFYDCGHP`](https://www.amazon.com/dp/B0DFYDCGHP) or [diymore `B0784FPF8J`](https://www.amazon.com/dp/B0784FPF8J)) + `USB-C to Micro-USB Adapter` ([JXMOX `B07GH5KJH2`](https://www.amazon.com/dp/B07GH5KJH2)) + `USB-A 5V 2-Wire Pigtail` ([`B0BS6WHP3R`](https://www.amazon.com/dp/B0BS6WHP3R))
 - **What it replaces:** Instead of soldering 8 wires across 4 separate parts (`TP4056` charger + `18650` holder + `MT3608` 5V booster + power switch), this **single ready-made board** already has all 4 combined on one PCB!
 - **How it connects:**
-  1. Your **`1.5W 5V Solar Panel`** plugs straight into its **USB charging input port** (just like plugging in a phone charger).
+  1. Your **`1.5W 5V Solar Panel`** plugs into the **`18650 Battery Shield V3` Micro-USB charging input port** (using the tiny **USB-C Female to Micro-USB Male adapter** if your solar cable ends in a USB-C plug).
   2. Your **`3.7V 18650` battery** snaps straight into the clip on the board (`+` to `+`, `-` to `-`).
   3. Its built-in **`5.0V` booster** is already set at the factory to `5.0V` (no multimeter screwdriver tuning required!).
   4. You plug the **`USB-A to 2-Wire Pigtail Cable`** into the big silver **USB-A `5V` output port** on the end of the board. That cable gives you two bare wires (**Red = `+5V`**, **Black = `GND`**) ready to snap straight into your two **WAGO `221-415`** blocks!

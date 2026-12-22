@@ -1,6 +1,7 @@
 # Private signed science fair forms (keep addresses, phones and signatures off public GitHub)
 private_forms/
 *.pdf
+!presentation/ApisSentry_Quad_Chart_JR-ROBO-094.pdf
 
 # OS & editor files
 .DS_Store

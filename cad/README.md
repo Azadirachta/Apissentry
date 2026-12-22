@@ -18,6 +18,12 @@ All 9 3D-printable components for **ApisSentry v2 (200 mm Optical Tunnel + 31° 
 
 ![ApisSentry 3D Printable STL Parts](../docs/images/apissentry-3d-print-parts.png)
 
+## Engineering Dimensional Blueprint & Full Spec Sheet
+- Full millimeter specifications: [`../docs/dimensional-specifications.md`](../docs/dimensional-specifications.md)
+- Multi-view engineering blueprint: [`../docs/images/apissentry-dimensional-blueprint.png`](../docs/images/apissentry-dimensional-blueprint.png)
+
+![ApisSentry Dimensional Blueprint](../docs/images/apissentry-dimensional-blueprint.png)
+
 ## Parametric Source Files
 - `apissentry_tunnel_v2.scad` — OpenSCAD source for parts 1–8.
 - `calibration_spools_and_sleds.scad` — OpenSCAD source for part 9.

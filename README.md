@@ -39,6 +39,7 @@ ApisSentry is a solar-powered beehive entrance tunnel. An Arduino Nicla Vision A
 | :--- | :--- |
 | `docs/research-plan.md` | Form R research plan |
 | `docs/bill-of-materials.md` / `.csv` | Complete 30-item master parts list (every electronic, mechanical, fastener & test-track item) |
+| `docs/dimensional-specifications.md` | Full engineering dimensional spec sheet + blueprint (`docs/images/apissentry-dimensional-blueprint.png`) |
 | `docs/step-by-step-assembly-guide.md` | Step-by-step 3D-print, mechanical assembly, wiring, `5.0V` pre-tuning & calibration guide |
 | `docs/hardware-and-wiring.md` | Wiring notes and pinout summary |
 | `docs/test-track-guide.md` | Speed test track build and calibration |

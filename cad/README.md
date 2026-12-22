@@ -13,6 +13,8 @@ All 9 3D-printable components for **ApisSentry v2 (200 mm Optical Tunnel + 31° 
 | `5_one_way_v_funnel.stl` | `54 × 42 × 16` | None | Snap-in one-way V-funnel baffle at top of catch box |
 | `6_side_electronics_box.stl` | `102 × 60 × 29` | None | Side enclosure fitting `18650` holder, `TP4056`, `MT3608`, & `IRF520` |
 | `7_side_electronics_lid.stl` | `102 × 60 × 2.4` | None | 4-ear cover lid for the Side Electronics Box |
+| `6b_side_electronics_box_solderfree.stl` | `142 × 74 × 36` | None | Optional enlarged Solder-Free Side Box (`18650 Shield V3` + `2× WAGO 221-415` + `IRF520`) |
+| `7b_side_electronics_lid_solderfree.stl` | `142 × 74 × 2.4` | None | 4-ear cover lid for the enlarged Solder-Free Side Box |
 | `8_ventilated_catch_box.stl` | `72 × 59 × 59` | None | Slide-on under-porch catch box with 2.0 mm air slits |
 | `9_test_spools_and_sleds.stl` | `118 × 96 × 16` | None | `32 mm` & `64 mm` TT-motor speed spools + 4 notched blind-trial sleds |
 

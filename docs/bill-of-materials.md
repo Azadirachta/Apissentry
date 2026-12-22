@@ -59,3 +59,14 @@ Every electronic module, 3D-printing material, metal rod, wire, screw, test-trac
 | **Wire Strippers & Flush Cutters** (`Irwin` / `Hakko`) | Strips `22 AWG` wire, cuts `56 mm` hinge rod, and bends `28 mm` solenoid pull link + sled U-hook | [Amazon Stripper (`B000OQ21CA`)](https://www.amazon.com/dp/B000OQ21CA) · [Amazon Cutter (`B00FZPDG1K`)](https://www.amazon.com/dp/B00FZPDG1K) |
 | **Mini Hot Glue Gun Kit** (`Surebonder`) | Retains outer tips of `2 mm` steel hinge pin and attaches specimens onto white sleds | [Amazon (`B001AQRLM8`)](https://www.amazon.com/dp/B001AQRLM8) |
 | **ANSI Z87.1 Safety Glasses** (`3M Virtua CCS`) | Worn during all wire/rod cutting, soldering, and 3D-print support removal | [Amazon (`B00AEY4PKS`)](https://www.amazon.com/dp/B00AEY4PKS) |
+
+## 5. Optional 100% Solder-Free Build Parts (Zero Soldering Iron Required)
+
+See [`docs/solder-free-wiring-guide.md`](solder-free-wiring-guide.md) for the complete connected assembly & port-by-port WAGO lever map.
+
+| # | Category | Part Name & Exact Spec | Qty | What It Replaces / How It Connects | Status | Amazon Link |
+| :- | :--- | :--- | :-: | :--- | :--- | :--- |
+| SF-1 | Wire Hubs | **WAGO `221-415` 5-Port Lever-Nut Connectors** | 2 blocks (from 25-pk) | Replaces soldered `+5V` & `GND` Y-splices (flip orange levers to clamp `22 AWG` wires) | On Hand (Ordered) | [Amazon (`B07WC2XBMK`)](https://www.amazon.com/dp/B07WC2XBMK) |
+| SF-2 | Power Board | **1-Cell `18650 Battery Shield V3`** (`5V` USB-A out + USB solar charge in + switch) | 1 | Replaces separate `TP4056` + `18650 holder` + `MT3608` + `Switch` on one pre-soldered PCB | Optional Swap | [Amazon (`B07HC4SF76`)](https://www.amazon.com/dp/B07HC4SF76) |
+| SF-3 | 5V Pigtail | **USB-A Male to 2-Wire (`Red +5V / Black GND`) Pigtail Cable** | 1 | Plugs into `18650 Shield V3` USB-A output and feeds `+5V` & `GND` straight into WAGO Levers #1 | Optional Swap | [Amazon (`B0BS6WHP3R`)](https://www.amazon.com/dp/B0BS6WHP3R) |
+| SF-4 | Pad Clips | **Mini Alligator-Clip-to-DuPont Jumper Leads** | 4 leads (from pack) | Clips onto bare `+`/`-` pads of `70 mm` LED Ring & brass tabs of `TT Gear Motor` without solder | Optional Swap | [Amazon (`B07CXTSX8R`)](https://www.amazon.com/dp/B07CXTSX8R) |

@@ -116,6 +116,10 @@ module tunnel_body() {
             // Rear Beehive Landing-Board & Wall Mounting Flanges
             translate([tunnel_len - wall_t, -(tunnel_w_out / 2 + 12), -6])
                 cube([wall_t, tunnel_w_out + 24, tunnel_h_out + 16]);
+
+            // Sealed weatherproof wire conduit under right chimney overhang (X = 48..75, Y = 25..36, Z = 19..32)
+            translate([48.0, 25.0, 19.0])
+                cube([27.0, 11.0, 13.0]);
         }
 
         // A. Flight channel
@@ -128,9 +132,9 @@ module tunnel_body() {
         translate([sense_x, 0, floor_t + tunnel_h_in - 1.5])
             cylinder(h = 4.0, d1 = aperture_d, d2 = 52.0);
 
-        // C. Wire exit notch at rear of chimney (for LED ring & camera wires)
-        translate([sense_x + 15, tunnel_w_out / 2 - 4, floor_t + tunnel_h_in + 3])
-            cube([28, 16, 12]);
+        // C. Concealed internal wire conduit under chimney floor (ZERO cut in outer 360° chimney ring!)
+        translate([51.0, 28.0, 22.0]) cube([8.0, 5.0, 11.5]);
+        translate([51.0, 28.0, 22.0]) cube([25.0, 5.0, 6.5]);
 
         // D. Floor chute opening under Flip-Up Gate + Ø5.0 mm rear hinge barrel cradle
         translate([flap_x_start, -flap_w_cutout / 2, -18])
@@ -184,26 +188,30 @@ module tunnel_body() {
 // MODULE 2: NICLA VISION TOP LID (fits 77.6 mm OD chimney)
 // ============================================================================
 module camera_lid() {
+    skirt_od = dome_od + 6.4;  // 84.0 mm overhanging umbrella rain-hood cap!
+    skirt_id = dome_od + 0.8;  // 78.4 mm slip fit over outside of Ø77.6 chimney!
     lid_z = floor_t + focal_height;
     translate([sense_x, 0, lid_z]) {
         difference() {
             union() {
-                cylinder(h = 4.5, d = dome_od);
-                translate([0, 0, -3.0]) cylinder(h = 3.0, d = dome_id - 0.6);
+                cylinder(h = 2.6, d = skirt_od);
+                translate([0, 0, 2.5]) cylinder(h = 1.7, d1 = skirt_od, d2 = skirt_od - 6.0);
+                difference() {
+                    translate([0, 0, -4.5]) cylinder(h = 4.6, d = skirt_od);
+                    translate([0, 0, -5.0]) cylinder(h = 5.2, d = skirt_id);
+                }
+                translate([0, 0, -3.8]) cylinder(h = 3.9, d = dome_id - 0.8);
             }
-            translate([0, 0, -4]) cylinder(h = 10, d = lens_hole_d);
-            translate([-nicla_size / 2, -nicla_size / 2, 1.8])
-                cube([nicla_size, nicla_size, 3.5]);
-            // Mini IC Test-Hook Grabber clearance troughs along J1 & J2 edges
-            translate([-nicla_size / 2 - 4.0, -nicla_size / 2, 1.8])
-                cube([nicla_size + 8.0, 4.5, 3.5]);
-            translate([-nicla_size / 2 - 4.0, nicla_size / 2 - 4.5, 1.8])
-                cube([nicla_size + 8.0, 4.5, 3.5]);
-            // Micro-USB & wire exit slot
-            translate([nicla_size / 2 - 2, -7.5, 1.2]) cube([30, 15.0, 5.0]);
+            translate([-nicla_size / 2, -nicla_size / 2, -3.9])
+                cube([nicla_size, nicla_size, 4.1]);
+            translate([-nicla_size / 2 - 4.5, -nicla_size / 2, -3.9])
+                cube([nicla_size + 9.0, 4.8, 4.1]);
+            translate([-nicla_size / 2 - 4.5, nicla_size / 2 - 4.8, -3.9])
+                cube([nicla_size + 9.0, 4.8, 4.1]);
+            translate([nicla_size / 2 - 1.0, -7.5, -4.0]) cube([14.0, 15.0, 3.5]);
             for (sx = [-1, 1], sy = [-1, 1]) {
-                translate([sx * nicla_hole_span / 2, sy * nicla_hole_span / 2, -2])
-                    cylinder(h = 6, d = 1.9);
+                translate([sx * nicla_hole_span / 2, sy * nicla_hole_span / 2, -3.9])
+                    cylinder(h = 4.8, d = 1.9);
             }
         }
     }

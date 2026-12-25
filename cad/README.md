@@ -6,8 +6,8 @@ All 9 3D-printable components for **ApisSentry v2 (200 mm Optical Tunnel + 31° 
 
 | STL File | Dimensions (mm) | Supports? | Description |
 | :--- | :---: | :---: | :--- |
-| `1_tunnel_body_200mm.stl` | `200 × 78 × 64` | Touching buildplate | Main 200 mm flight tunnel (`44×26` inside), `71.6 mm` ID pocket for 70 mm Adafruit `#5138` LED ring, ceiling seal stop lip, drop-chute T-rails, & solenoid bracket |
-| `2_camera_lid_nicla.stl` | `78 × 78 × 8` | None | Pre-flipped chimney cap for Arduino Nicla Vision (`22.86×22.86 mm`) |
+| `1_tunnel_body_200mm.stl` | `200 × 78 × 64` | Touching buildplate | Main 200 mm flight tunnel (`44×26` inside), **100% unbroken `360°` sealed chimney** (`Ø71.6 mm` ID for `70 mm` LED ring) + concealed under-overhang wire conduit into Side Box |
+| `2_camera_lid_nicla.stl` | `84 × 84 × 9` | None | **Weatherproof Umbrella Rain-Hood Cap (`Ø84 mm` OD)** with solid unbroken roof, downward rain-drip skirt over outside of `Ø77.6 mm` chimney, & dry underside pocket for Nicla Vision |
 | `3_led_diffuser_ring.stl` | `71 × 71 × 1.0` | None | Thin white PLA light-diffusing disc below the 70 mm LED ring |
 | `4_flip_up_diverter_gate.stl` | `51 × 37 × 14` | None | Rear-hinged `31.3°` Flip-Up Diverter Gate with downward solenoid pull horn & 1.6 mm fishing-line V-notch |
 | `5_one_way_v_funnel.stl` | `60 × 48 × 16` | None | Snap-in one-way V-funnel baffle with top resting flange that seats on the Catch Box's inner ledge |

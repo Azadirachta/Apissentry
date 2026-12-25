@@ -88,12 +88,17 @@ def make_tunnel_body():
         + box(175.0, -10, -15, 22.0, 20.0, 15 + FLOOR)
         # Rear Beehive Mounting Flange (X = 197..200, Y = -37..+37, Z = -6..42)
         + box(TUNNEL_LEN - WALL, -(W_OUT / 2 + 12), -6, WALL, W_OUT + 24, H_OUT + 16)
+        # Sealed weatherproof wire conduit under right chimney overhang (X = 48..75, Y = 25..36, Z = 19..32) — butts flush to X=75 Side Box!
+        + box(48.0, 25.0, 19.0, 27.0, 11.0, 13.0)
     )
     cuts = (
         box(-1, -W_IN / 2, FLOOR, TUNNEL_LEN + 2, W_IN, H_IN)
         + cyl(SENSE_X, 0, FLOOR + H_IN + 2.0, DOME_ID, FOCAL_H - H_IN + 3.0)
         + cyl(SENSE_X, 0, FLOOR + H_IN - 1.5, APERTURE_D, 4.0, d2=52.0)
-        + box(SENSE_X + 15, W_OUT / 2 - 4, FLOOR + H_IN + 3, 28, 20, 12)
+        # Concealed internal wire drop from overhanging chimney floor (X=51..59, Y=28..33 is INSIDE Ø71.6 chimney & OUTSIDE Y=25 bee tunnel!)
+        # into enclosed horizontal conduit exiting at X=75 directly into Side Box! ZERO cut in outer 360° chimney ring!
+        + box(51.0, 28.0, 22.0, 8.0, 5.0, 11.5)
+        + box(51.0, 28.0, 22.0, 25.0, 5.0, 6.5)
         # Floor chute cutout (X = 120..170, Y = -19..+19)
         + box(FLAP_X0, -FLAP_W_CUT / 2, -18, FLAP_LEN, FLAP_W_CUT, 18 + FLOOR + 0.5)
         # Cylindrical hinge-barrel cradle (Ø5.0 mm across Y=-19..+19) so Ø4.2 mm gate barrel spins with +0.4 mm clearance!
@@ -123,20 +128,37 @@ def make_tunnel_body():
 
 
 def make_camera_lid():
-    u = cyl(0, 0, 0, DOME_OD, 4.5) + cyl(0, 0, -3.0, DOME_ID - 0.6, 3.0)
-    cuts = (
-        cyl(0, 0, -4.0, LENS_D, 10.0)
-        + box(-NICLA_SZ / 2, -NICLA_SZ / 2, 1.8, NICLA_SZ, NICLA_SZ, 3.5)
-        # Side hook-grabber clearance troughs along J1 & J2 edges so Mini IC Test-Hook Grabbers clip on freely!
-        + box(-NICLA_SZ / 2 - 4.0, -NICLA_SZ / 2, 1.8, NICLA_SZ + 8.0, 4.5, 3.5)
-        + box(-NICLA_SZ / 2 - 4.0, NICLA_SZ / 2 - 4.5, 1.8, NICLA_SZ + 8.0, 4.5, 3.5)
-        # Micro-USB & wire exit channel
-        + box(NICLA_SZ / 2 - 2, -7.5, 1.2, 30, 15.0, 5.0)
+    """Weatherproof Umbrella Rain-Hood Cap (2_camera_lid_nicla.stl):
+    - ZERO holes on top! Continuous 3.0 mm solid waterproof roof (slightly conical/sloped to shed rain)!
+    - Overhanging Ø84.0 mm outer drip skirt telesopes 4.5 mm DOWN over the outside of the Ø77.6 mm chimney (+0.4 mm slip fit: ID = 78.4 mm) so rain can NEVER enter the seam!
+    - Inner Ø71.0 mm centering ring + protected UNDERSIDE dry pocket holding Arduino Nicla Vision (22.86x22.86 mm) + Mini Hook-Grabber troughs completely inside the dry chimney (lens at exact Z = 45.0 mm)!
+    """
+    skirt_od = DOME_OD + 6.4   # 84.0 mm overhanging umbrella cap
+    skirt_id = DOME_OD + 0.8   # 78.4 mm (+0.4 mm radial slip fit over Ø77.6 mm chimney outer wall)
+    # Local coords before print flip: z = 0 is top rim of chimney (assembly Z = 48.0)
+    u = (
+        # Solid waterproof top roof + gentle rain-shedding crown (z = 0..4.2, zero through-holes!)
+        cyl(0, 0, 0.0, skirt_od, 2.6)
+        + cyl(0, 0, 2.5, skirt_od, 1.7, d2=skirt_od - 6.0)
+        # Outer downward rain-drip skirt (z = -4.5..0.1) overlapping outside of Ø77.6 chimney!
+        + (cyl(0, 0, -4.5, skirt_od, 4.6) - cyl(0, 0, -5.0, skirt_id, 5.2))
+        # Inner centering & Nicla mounting boss inside dry chimney (z = -3.8..0.1, OD = 70.8 mm)
+        + cyl(0, 0, -3.8, DOME_ID - 0.8, 3.9)
     )
+    cuts = (
+        # Underside pocket for Arduino Nicla Vision PCB + Mini Test-Hook Grabbers (stops at z = +0.2 -> full 4.0 mm solid waterproof roof above!)
+        box(-NICLA_SZ / 2, -NICLA_SZ / 2, -3.9, NICLA_SZ, NICLA_SZ, 4.1)
+        + box(-NICLA_SZ / 2 - 4.5, -NICLA_SZ / 2, -3.9, NICLA_SZ + 9.0, 4.8, 4.1)
+        + box(-NICLA_SZ / 2 - 4.5, NICLA_SZ / 2 - 4.8, -3.9, NICLA_SZ + 9.0, 4.8, 4.1)
+        # Internal wire channel down inside chimney (does NOT cut outer drip skirt!)
+        + box(NICLA_SZ / 2 - 1.0, -7.5, -4.0, 14.0, 15.0, 3.5)
+    )
+    # Four blind M2 self-tapping pilot holes on underside (do NOT pierce top waterproof roof!)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            cuts = cuts + cyl(sx * NICLA_SPAN / 2, sy * NICLA_SPAN / 2, -4.0, 1.9, 10.0)
-    return (u - cuts).rotate([180, 0, 0]).translate([0, 0, 4.5])
+            cuts = cuts + cyl(sx * NICLA_SPAN / 2, sy * NICLA_SPAN / 2, -3.9, 1.9, 4.8)
+    # Flip upside-down so flat crown/top prints cleanly on buildplate with zero supports!
+    return (u - cuts).rotate([180, 0, 0]).translate([0, 0, 4.2])
 
 
 def make_diffuser_ring():
@@ -216,43 +238,51 @@ def make_catch_box():
 
 def make_side_elec_box():
     """Flush 32.0 mm-tall horizontal Side Electronics Box (6_):
-    - Exact same 32.0 mm height as the tunnel (Z = 0.0 floor to Z = 32.0 roof)!
-    - Top-opening lid! Outer: 96.0 (L) x 62.0 (W) x 32.0 (H); Inner: 90.0 x 56.0 x 29.0 mm.
-    - Left wall (y=0..3) bolts to tunnel right wall (Y=25) via 2x M3 holes at x=22 and x=86 (64.0 mm spacing, z=16.0).
+    - Starts at X = 75.0 mm (flush against the sealed X=48..75 chimney wire conduit!), spans X = 75..187 (L = 112 mm).
+    - Exact same 32.0 mm height as tunnel (Z = 0.0 floor to Z = 32.0 roof) with overhanging rain-shedding top lid!
     """
-    L, W, H = 96.0, 62.0, 32.0
+    L, W, H = 112.0, 62.0, 32.0
     u = box(0, 0, 0, L, W, H)
-    # 4 corner M3 lid ears flush near top (z = H - 8..H) along front/back X ends
+    # 4 corner M3 lid ears at y = 16 and W - 14 (clears front X=48..75 conduit at y=0..11 AND rear hive flange!)
     for ex in (-5.0, L):
-        for ey in (6.0, W - 14.0):
+        for ey in (16.0, W - 14.0):
             u = u + box(ex, ey, H - 8.0, 5.0, 8.0, 8.0)
     cuts = (
-        box(3.0, 3.0, 3.0, L - 6.0, W - 6.0, H)  # Open TOP (z = 3..32 -> 29 mm inner height!)
-        # 2x M3 bolt holes through left wall (y=0..3) at x=22, 86 (maps to tunnel X=116, 180) and z=16.0!
-        + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([22.0, 1.5, 16.0])
-        + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([86.0, 1.5, 16.0])
-        # Wire entry notch at top of left wall (from chimney) + rear solar wire notch + bottom-left solenoid wire notch
-        + box(6.0, -1.0, H - 9.0, 16.0, 6.0, 10.0)
-        + box(L - 4.0, W - 22.0, H - 9.0, 6.0, 10.0, 10.0)
-        + box(74.0, -1.0, 3.0, 14.0, 6.0, 8.0)
+        box(3.0, 3.0, 3.0, L - 6.0, W - 6.0, H)
+        # 2x M3 bolt holes through left wall at local x = 41.0 & 105.0 (maps to tunnel X = 116.0 & 180.0, Z = 16.0!)
+        + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([41.0, 1.5, 16.0])
+        + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([105.0, 1.5, 16.0])
+        # Concealed front-wall port (x=0, y=3..8, z=22..28.5) mating directly with the sealed chimney wire conduit!
+        + box(-1.0, 3.0, 22.0, 6.0, 5.5, 6.5)
+        # Low rear-wall solar cable port near floor (shielded under lid overhang)
+        + box(L - 4.0, W - 22.0, 4.0, 6.0, 10.0, 8.0)
+        # Low left-wall solenoid wire pass-through near floor
+        + box(96.0, -1.0, 3.0, 12.0, 6.0, 8.0)
     )
     for ex in (-2.5, L + 2.5):
-        for ey in (10.0, W - 10.0):
+        for ey in (20.0, W - 10.0):
             cuts = cuts + cyl(ex, ey, H - 7.0, 2.7, 9.0)
     return u - cuts
 
 
 def make_side_elec_lid():
-    L, W = 96.0, 62.0
-    u = box(0, 0, 0, L, W, 2.4)
+    """Overhanging weatherproof top lid with 2.0 mm downward rain-drip lip around outer perimeter!"""
+    L, W = 112.0, 62.0
+    u = (
+        box(-2.0, 0.0, 0, L + 4.0, W + 2.4, 2.4)
+        # Outer rain-drip lip along outer +Y edge (y = W+0.4..W+2.4, z = -2.2..0.1) + side drip lips between ears
+        + box(-2.0, W + 0.4, -2.2, L + 4.0, 2.0, 2.3)
+        + box(-2.4, 24.5, -2.2, 2.0, W - 39.0, 2.3)
+        + box(L + 0.4, 24.5, -2.2, 2.0, W - 39.0, 2.3)
+    )
     for ex in (-5.0, L):
-        for ey in (6.0, W - 14.0):
+        for ey in (16.0, W - 14.0):
             u = u + box(ex, ey, 0, 5.0, 8.0, 2.4)
     cuts = Manifold()
     for ex in (-2.5, L + 2.5):
-        for ey in (10.0, W - 10.0):
+        for ey in (20.0, W - 10.0):
             cuts = cuts + cyl(ex, ey, -1.0, 3.2, 5.0)
-    return u - cuts
+    return (u - cuts).rotate([180, 0, 0]).translate([0, 0, 2.4])
 
 
 def make_solderfree_side_box_and_lid():
@@ -278,10 +308,10 @@ def make_solderfree_side_box_and_lid():
         box(3.0, 3.0, 3.0, L - 6.0, W - 6.0, H)  # Open TOP (29.0 mm inner height!)
         + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([hole1_x, 1.5, 16.0])
         + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([hole2_x, 1.5, 16.0])
-        # Wire notch from optical chimney (front-left top)
-        + box(8.0, -1.0, H - 10.0, 18.0, 6.0, 11.0)
-        # Wide rear slot for Solar USB-C -> Micro-USB adapter cable
-        + box(L - 4.0, 18.0, H - 12.0, 6.0, 14.0, 13.0)
+        # Concealed front-wall port (x=0, y=3..8, z=22..28.5) mating directly with sealed chimney wire conduit!
+        + box(-1.0, 3.0, 22.0, 6.0, 5.5, 6.5)
+        # Low rear-wall slot for Solar cable near floor (Z = 4..14, shielded under lid overhang — zero sky-facing opening!)
+        + box(L - 4.0, 22.0, 4.0, 6.0, 14.0, 10.0)
         # Bottom-left wire pass-through to under-floor 5V solenoid
         + box(hole2_x - 8.0, -1.0, 3.0, 16.0, 6.0, 9.0)
     )
@@ -290,7 +320,12 @@ def make_solderfree_side_box_and_lid():
             cuts = cuts + cyl(ex, ey, H - 7.0, 2.7, 9.0)
     sf_box = u - cuts
 
-    lid_u = box(0, 0, 0, L, W, 2.4)
+    lid_u = (
+        box(-2.0, 0.0, 0, L + 4.0, W + 2.4, 2.4)
+        + box(-2.0, W + 0.4, -2.2, L + 4.0, 2.0, 2.3)
+        + box(-2.4, 24.5, -2.2, 2.0, W - 39.0, 2.3)
+        + box(L + 0.4, 24.5, -2.2, 2.0, W - 39.0, 2.3)
+    )
     for ex in (-5.0, L):
         for ey in (16.0, W - 14.0):
             lid_u = lid_u + box(ex, ey, 0, 5.0, 8.0, 2.4)
@@ -298,7 +333,7 @@ def make_solderfree_side_box_and_lid():
     for ex in (-2.5, L + 2.5):
         for ey in (20.0, W - 10.0):
             lid_cuts = lid_cuts + cyl(ex, ey, -1.0, 3.2, 5.0)
-    sf_lid = lid_u - lid_cuts
+    sf_lid = (lid_u - lid_cuts).rotate([180, 0, 0]).translate([0, 0, 2.4])
     return sf_box, sf_lid
 
 

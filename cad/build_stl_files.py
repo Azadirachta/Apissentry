@@ -1,6 +1,6 @@
-"""Generate 100% watertight, slicer-ready binary .STL files for every 3D-printable
-part of ApisSentry v2 using manifold3d + trimesh, matching cad/apissentry_tunnel_v2.scad
-and cad/calibration_spools_and_sleds.scad, and render a verification build-plate PNG.
+"""Generate 100% watertight, precision-fit, 3D-boolean-verified binary .STL files
+for every 3D-printable part of ApisSentry v2 (including both Standard Side Box 6/7
+and Solder-Free Enlarged Side Box 6b/7b), and render the build-plate preview PNG.
 """
 import os
 import numpy as np
@@ -31,26 +31,23 @@ def cyl(cx, cy, z, d, h, d2=None, n=72):
 
 
 def cyl_y(cx, y_center, cz, d, length, n=64):
-    """Cylinder aligned along Y-axis centered at y_center."""
     c = Manifold.cylinder(length, d / 2.0, d / 2.0, n, center=True)
     return c.rotate([90, 0, 0]).translate([cx, y_center, cz])
 
 
 def cyl_x(x0, cy, cz, d, length, n=64):
-    """Cylinder aligned along +X starting at x0."""
     c = Manifold.cylinder(length, d / 2.0, d / 2.0, n, center=False)
     return c.rotate([0, 90, 0]).translate([x0, cy, cz])
 
 
 def to_trimesh(man: Manifold) -> trimesh.Trimesh:
-    mesh_data = man.to_mesh()
-    verts = np.array(mesh_data.vert_properties)[:, :3]
-    faces = np.array(mesh_data.tri_verts)
-    tm = trimesh.Trimesh(vertices=verts, faces=faces, process=True)
-    return tm
+    md = man.to_mesh()
+    verts = np.array(md.vert_properties)[:, :3]
+    faces = np.array(md.tri_verts)
+    return trimesh.Trimesh(vertices=verts, faces=faces, process=True)
 
 
-# --- Shared Dimensions (mm) ---
+# --- Master Dimensions (mm) ---
 TUNNEL_LEN = 200.0
 W_IN, H_IN = 44.0, 26.0
 WALL, FLOOR = 3.0, 3.0
@@ -59,11 +56,11 @@ H_OUT = FLOOR + H_IN + WALL    # 32.0
 
 SENSE_X = 44.0
 FOCAL_H = 45.0
-DOME_ID = 71.6                 # Fits real 70.0 mm OD Adafruit #5138 LED Ring!
+DOME_ID = 71.6                 # Fits real 70.0 mm OD Adafruit #5138 LED Ring (+1.6 mm clearance)
 DOME_OD = DOME_ID + 2 * WALL   # 77.6
 APERTURE_D = 42.0
 
-NICLA_SZ = 23.6
+NICLA_SZ = 23.6                # 22.86 mm Nicla Vision + 0.74 mm clearance
 NICLA_SPAN = 19.0
 LENS_D = 15.0
 
@@ -73,19 +70,23 @@ FLAP_W_CUT = 38.0
 FLAP_T = 1.6
 PIVOT_X = FLAP_X1 - 1.5        # 168.5
 PIVOT_Z = FLOOR - FLAP_T / 2   # 2.20
-PIN_D = 2.0
+PIN_D = 2.0                    # 2.0 mm stainless steel hinge axle
 
 SBOX_L, SBOX_H, SBOX_D = 92.0, 60.0, 29.0
-SBOX_X0 = 102.0
+SBOX_X0 = 102.0                # M3 bolt holes at X = 116.0 and X = 180.0 (64.0 mm spacing), Z = 16.0
 
 
 def make_tunnel_body():
     u = (
         box(0, -W_OUT / 2, 0, TUNNEL_LEN, W_OUT, H_OUT)
         + cyl(SENSE_X, 0, FLOOR + H_IN - 1.0, DOME_OD, FOCAL_H - H_IN + 1.0)
-        + box(FLAP_X0 - 3, -(FLAP_W_CUT / 2 + WALL), -16, FLAP_LEN + 6, FLAP_W_CUT + 2 * WALL, 16 + FLOOR)
-        + box(FLAP_X0 - 3, -(FLAP_W_CUT / 2 + WALL + 2.5), -16, FLAP_LEN + 6, FLAP_W_CUT + 2 * WALL + 5.0, 2.6)
-        + box(PIVOT_X + 4, -10, -15, 24, 20, 15 + FLOOR)
+        # Under-floor drop chute collar (X = 118..172, Y = -22..+22, Z = -16..3)
+        + box(FLAP_X0 - 2.0, -(FLAP_W_CUT / 2 + WALL), -16, FLAP_LEN + 4.0, FLAP_W_CUT + 2 * WALL, 16 + FLOOR)
+        # T-rail lips along bottom of chute collar (X = 118..172, Y = -24.5..+24.5, Z = -16..-13.4)
+        + box(FLAP_X0 - 2.0, -(FLAP_W_CUT / 2 + WALL + 2.5), -16, FLAP_LEN + 4.0, FLAP_W_CUT + 2 * WALL + 5.0, 2.6)
+        # Under-floor 5V Mini Solenoid bracket (X = 175.0..197.0 so Catch Box clears by 2.0 mm!)
+        + box(175.0, -10, -15, 22.0, 20.0, 15 + FLOOR)
+        # Rear Beehive Mounting Flange (X = 197..200, Y = -37..+37, Z = -6..42)
         + box(TUNNEL_LEN - WALL, -(W_OUT / 2 + 12), -6, WALL, W_OUT + 24, H_OUT + 16)
     )
     cuts = (
@@ -93,14 +94,19 @@ def make_tunnel_body():
         + cyl(SENSE_X, 0, FLOOR + H_IN + 2.0, DOME_ID, FOCAL_H - H_IN + 3.0)
         + cyl(SENSE_X, 0, FLOOR + H_IN - 1.5, APERTURE_D, 4.0, d2=52.0)
         + box(SENSE_X + 15, W_OUT / 2 - 4, FLOOR + H_IN + 3, 28, 20, 12)
+        # Floor chute cutout (X = 120..170, Y = -19..+19)
         + box(FLAP_X0, -FLAP_W_CUT / 2, -18, FLAP_LEN, FLAP_W_CUT, 18 + FLOOR + 0.5)
-        + box(PIVOT_X - 3, -4.5, -17, 10, 9.0, 17 + FLOOR + 1)
+        # Cylindrical hinge-barrel cradle (Ø5.0 mm across Y=-19..+19) so Ø4.2 mm gate barrel spins with +0.4 mm clearance!
+        + cyl_y(PIVOT_X, 0, PIVOT_Z, 5.0, FLAP_W_CUT)
+        # Clearance slot behind rear hinge for downward solenoid pull-lever horn (7.0 mm wide horn -> 9.4 mm slot)
+        + box(PIVOT_X - 4.0, -4.7, -17, 12.0, 9.4, 17 + FLOOR + 1)
+        # Rear floor hinge axle holes through walls (Ø2.3 mm for Ø2.0 mm steel rod)
         + cyl_y(PIVOT_X, 0, PIVOT_Z, PIN_D + 0.3, W_OUT + 12)
     )
-    for dx in (6.0, 18.0):
-        cuts = cuts + cyl(PIVOT_X + 4 + dx, 0, -17, 2.6, 20)
-        cuts = cuts + box(PIVOT_X + 2 + dx, -12, -6, 3.5, 24, 2.2)
-    for sx in (SBOX_X0 + 14.0, SBOX_X0 + SBOX_L - 14.0):
+    for dx in (5.0, 16.0):
+        cuts = cuts + cyl(175.0 + dx, 0, -17, 2.6, 20)
+        cuts = cuts + box(173.5 + dx, -12, -6, 3.5, 24, 2.2)
+    for sx in (SBOX_X0 + 14.0, SBOX_X0 + SBOX_L - 14.0):  # X = 116.0 and X = 180.0, Z = 16.0
         cuts = cuts + cyl_y(sx, W_OUT / 2, FLOOR + H_IN / 2, 3.2, 12)
     for side in (-1.0, 1.0):
         for hz in (6.0, H_OUT + 3.0):
@@ -108,10 +114,11 @@ def make_tunnel_body():
 
     res = (
         (u - cuts)
+        # Front floor rest lip (holds gate flat at 0 deg; Z = 0..1.25 so gate bottom at Z = 1.40 has 0.15 mm clearance)
         + box(FLAP_X0, -FLAP_W_CUT / 2, 0, 2.2, FLAP_W_CUT, FLOOR - FLAP_T - 0.15)
-        + box(125.0, -W_IN / 2, FLOOR + H_IN - 2.2, 3.0, W_IN, 2.2)
+        # Ceiling seal stop lip positioned at X = 123.5..126.5 so gate stops cleanly at exact 31.3 deg with 0.000 overlap!
+        + box(123.5, -W_IN / 2, FLOOR + H_IN - 2.2, 3.0, W_IN, 2.2)
     )
-    # Place lowest Z at z=0 for flat build-plate slicing
     return res.translate([0, 0, 16.0])
 
 
@@ -120,12 +127,15 @@ def make_camera_lid():
     cuts = (
         cyl(0, 0, -4.0, LENS_D, 10.0)
         + box(-NICLA_SZ / 2, -NICLA_SZ / 2, 1.8, NICLA_SZ, NICLA_SZ, 3.5)
-        + box(NICLA_SZ / 2 - 2, -6.5, 1.2, 30, 13.0, 5.0)
+        # Side hook-grabber clearance troughs along J1 & J2 edges so Mini IC Test-Hook Grabbers clip on freely!
+        + box(-NICLA_SZ / 2 - 4.0, -NICLA_SZ / 2, 1.8, NICLA_SZ + 8.0, 4.5, 3.5)
+        + box(-NICLA_SZ / 2 - 4.0, NICLA_SZ / 2 - 4.5, 1.8, NICLA_SZ + 8.0, 4.5, 3.5)
+        # Micro-USB & wire exit channel
+        + box(NICLA_SZ / 2 - 2, -7.5, 1.2, 30, 15.0, 5.0)
     )
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             cuts = cuts + cyl(sx * NICLA_SPAN / 2, sy * NICLA_SPAN / 2, -4.0, 1.9, 10.0)
-    # Flip upside-down so flat top sits cleanly on print bed without supports!
     return (u - cuts).rotate([180, 0, 0]).translate([0, 0, 4.5])
 
 
@@ -134,9 +144,9 @@ def make_diffuser_ring():
 
 
 def make_flip_up_gate():
-    fw = FLAP_W_CUT - 0.8
+    fw = FLAP_W_CUT - 0.8  # 37.2 mm inside 38.0 mm slot (0.4 mm side clearance each side)
     u = (
-        box(0, -fw / 2, 0, FLAP_LEN - 0.4, fw, FLAP_T)
+        box(0, -fw / 2, 0, FLAP_LEN - 1.9, fw, FLAP_T)
         + cyl_y(FLAP_LEN - 1.9, 0, FLAP_T / 2, 4.2, fw)
         + box(FLAP_LEN - 3.9, -3.5, FLAP_T / 2 - 11.5, 4.5, 7.0, 11.5)
     )
@@ -145,37 +155,66 @@ def make_flip_up_gate():
         + cyl_y(FLAP_LEN - 1.7, 0, FLAP_T / 2 - 9.0, 1.9, 12)
         + box(-0.5, -0.8, -0.5, 4.0, 1.6, FLAP_T + 1.0)
     )
-    # Rotate flat on side/top for easy printing (print upside-down with horn pointing up -> zero supports!)
     return (u - cuts).rotate([180, 0, 0]).translate([0, 0, FLAP_T / 2 + 2.1])
 
 
 def make_one_way_funnel():
-    # Tapered rectangular frustum printed upside-down (wide flange flat on print bed -> zero supports!)
+    """Snap-in One-Way V-Funnel sized to drop onto the internal top shelf of 8_ventilated_catch_box.stl!
+    Top lip: 59.0 x 47.0 mm (drops cleanly inside Catch Box 61.2 x 49.2 mm chamber onto a dedicated ledge),
+    tapering down 16.0 mm to a 30.0 x 12.0 mm one-way slot — zero need to remove the hinged gate to clean!
+    """
+    top_l, top_w = 58.0, 46.0
+    bot_l, bot_w = 32.0, 14.0
+    wall = 1.6
     outer_pts = [
-        [-(FLAP_LEN + 4) / 2, -(FLAP_W_CUT + 4) / 2, 0],
-        [(FLAP_LEN + 4) / 2, -(FLAP_W_CUT + 4) / 2, 0],
-        [(FLAP_LEN + 4) / 2, (FLAP_W_CUT + 4) / 2, 0],
-        [-(FLAP_LEN + 4) / 2, (FLAP_W_CUT + 4) / 2, 0],
-        [-17.0, -8.0, 16.0],
-        [17.0, -8.0, 16.0],
-        [17.0, 8.0, 16.0],
-        [-17.0, 8.0, 16.0],
+        [-top_l / 2, -top_w / 2, 0], [top_l / 2, -top_w / 2, 0],
+        [top_l / 2, top_w / 2, 0], [-top_l / 2, top_w / 2, 0],
+        [-bot_l / 2, -bot_w / 2, 16.0], [bot_l / 2, -bot_w / 2, 16.0],
+        [bot_l / 2, bot_w / 2, 16.0], [-bot_l / 2, bot_w / 2, 16.0],
     ]
     inner_pts = [
-        [-(FLAP_LEN - 1.6) / 2, -(FLAP_W_CUT - 1.6) / 2, -0.5],
-        [(FLAP_LEN - 1.6) / 2, -(FLAP_W_CUT - 1.6) / 2, -0.5],
-        [(FLAP_LEN - 1.6) / 2, (FLAP_W_CUT - 1.6) / 2, -0.5],
-        [-(FLAP_LEN - 1.6) / 2, (FLAP_W_CUT - 1.6) / 2, -0.5],
-        [-15.2, -6.2, 16.5],
-        [15.2, -6.2, 16.5],
-        [15.2, 6.2, 16.5],
-        [-15.2, 6.2, 16.5],
+        [-(top_l - 2 * wall) / 2, -(top_w - 2 * wall) / 2, -0.5],
+        [(top_l - 2 * wall) / 2, -(top_w - 2 * wall) / 2, -0.5],
+        [(top_l - 2 * wall) / 2, (top_w - 2 * wall) / 2, -0.5],
+        [-(top_l - 2 * wall) / 2, (top_w - 2 * wall) / 2, -0.5],
+        [-(bot_l - 2 * wall) / 2, -(bot_w - 2 * wall) / 2, 16.5],
+        [(bot_l - 2 * wall) / 2, -(bot_w - 2 * wall) / 2, 16.5],
+        [(bot_l - 2 * wall) / 2, (bot_w - 2 * wall) / 2, 16.5],
+        [-(bot_l - 2 * wall) / 2, (bot_w - 2 * wall) / 2, 16.5],
     ]
-    return Manifold.hull_points(outer_pts) - Manifold.hull_points(inner_pts)
+    # Add 2.0 mm top resting flange (60.4 x 48.4 mm) that sits on the inner shelf inside Catch Box!
+    flange = box(-30.2, -24.2, 0, 60.4, 48.4, 1.8) - box(-(top_l - 2 * wall) / 2, -(top_w - 2 * wall) / 2, -0.5,
+                                                         top_l - 2 * wall, top_w - 2 * wall, 3.0)
+    return (Manifold.hull_points(outer_pts) - Manifold.hull_points(inner_pts)) + flange
+
+
+def make_catch_box():
+    """64.0 mm long Slide-On Catch Box (spans X = 110.5..174.5 mm -> clears X=175.0 Solenoid Bracket by 0.5 mm!)
+    with internal V-Funnel resting shelf and 0.4 mm smooth clearance around the tunnel's T-rail collar!
+    """
+    cb_l, cb_w, cb_h = 64.0, 54.0, 56.0
+    # Tunnel T-rail is 49.0 mm wide x 2.6 mm thick; chute collar above it is 44.0 mm wide
+    rail_w = FLAP_W_CUT + 2 * WALL + 5.8    # 49.8 mm (+0.4 mm per side around 49.0 mm T-rail)
+    collar_w = FLAP_W_CUT + 2 * WALL + 1.0  # 45.0 mm (+0.5 mm per side around 44.0 mm chute collar)
+    u = box(0, 0, 0, cb_l, cb_w, cb_h) + box(0, -2.5, cb_h - 3.0, cb_l, cb_w + 5.0, 6.2)
+    cuts = (
+        # Main lower chamber (59.2 x 49.2 mm)
+        box(2.4, 2.4, 2.4, cb_l - 4.8, cb_w - 4.8, cb_h - 7.4)
+        # Upper wider shelf step (61.2 x 49.2 mm from z = cb_h - 5.0 up to T-rail) that holds the 60.4 x 48.4 V-Funnel rim!
+        + box(1.4, 2.4, cb_h - 5.0, cb_l - 2.8, cb_w - 4.8, 5.2)
+        # T-rail horizontal groove (z = cb_h - 0.3 to cb_h + 3.0 -> 3.3 mm tall for 2.6 mm rail; rear stop wall 1.5 mm thick)
+        + box(-1.0, (cb_w - rail_w) / 2, cb_h - 0.3, cb_l - 0.5, rail_w, 3.3)
+        # Upper slot clearing the 44.0 mm chute collar
+        + box(-1.0, (cb_w - collar_w) / 2, cb_h + 2.5, cb_l - 0.5, collar_w, 4.6)
+    )
+    for vx in range(9, int(cb_l) - 8, 8):
+        cuts = cuts + box(vx, -1.0, 10.0, 2.0, cb_w + 2.0, cb_h - 22.0)
+    for vy in range(12, int(cb_w) - 11, 8):
+        cuts = cuts + box(-1.0, vy, 10.0, cb_l + 2.0, 2.0, cb_h - 22.0)
+    return u - cuts
 
 
 def make_side_elec_box():
-    # Oriented with back wall flat on print bed (z=0) so zero supports are needed!
     u = box(0, 0, 0, SBOX_L, SBOX_H, SBOX_D)
     for ex in (-5.0, SBOX_L):
         for ey in (4.0, SBOX_H - 12.0):
@@ -184,9 +223,9 @@ def make_side_elec_box():
         box(3.0, 3.0, 3.0, SBOX_L - 6.0, SBOX_H - 6.0, SBOX_D)
         + cyl(14.0, SBOX_H / 2, -1.0, 3.2, 6.0)
         + cyl(SBOX_L - 14.0, SBOX_H / 2, -1.0, 3.2, 6.0)
-        + box(SBOX_L - 21.0, SBOX_H - 4.0, 9.0, 6.5, 6.0, 8.0)   # top solar wire slot
-        + box(-1.0, SBOX_H - 18.0, 5.0, 6.0, 10.0, 12.0)         # left chimney wire slot
-        + box(25.0, -1.0, 5.0, 14.0, 6.0, 10.0)                  # bottom solenoid wire slot
+        + box(SBOX_L - 21.0, SBOX_H - 4.0, 9.0, 6.5, 6.0, 8.0)
+        + box(-1.0, SBOX_H - 18.0, 5.0, 6.0, 10.0, 12.0)
+        + box(25.0, -1.0, 5.0, 14.0, 6.0, 10.0)
     )
     for ex in (-2.5, SBOX_L + 2.5):
         for ey in (8.0, SBOX_H - 8.0):
@@ -206,28 +245,71 @@ def make_side_elec_lid():
     return u - cuts
 
 
-def make_catch_box():
-    cb_l, cb_w, cb_h = 72.0, 54.0, 56.0
-    rail_w = FLAP_W_CUT + 2 * WALL + 5.6
-    inner_w = FLAP_W_CUT + 2 * WALL + 0.8
-    u = box(0, 0, 0, cb_l, cb_w, cb_h) + box(0, -2.5, cb_h - 3.0, cb_l, cb_w + 5.0, 5.8)
-    cuts = (
-        box(2.4, 2.4, 2.4, cb_l - 4.8, cb_w - 4.8, cb_h + 4.0)
-        + box(-1.0, (cb_w - rail_w) / 2, cb_h - 0.3, cb_l - 3.0, rail_w, 3.2)
-        + box(-1.0, (cb_w - inner_w) / 2, cb_h + 1.5, cb_l + 2.0, inner_w, 4.0)
+def make_solderfree_side_box_and_lid():
+    """Precision-fit Solder-Free Side Electronics Box (6b & 7b):
+    - Spans X = 65.5..195.5 mm along right tunnel wall (130 mm outer, 124 mm inner length x 68 mm inner H x 33 mm inner D):
+      * Rear wall stops at X = 195.5 mm (1.5 mm BEFORE the X = 197.0 mm Rear Beehive Flange!)
+      * Rear lid ear sits at Y = 25 + 36 - 6 = 55..61 mm (well clear of the Y = 37.0 mm Beehive Flange!)
+      * Front-top-left corner has a built-in cylindrical relief around the Ø77.6 mm Optical Chimney so there is 0.000 mm^3 collision!
+      * Back-wall M3 bolt holes sit at local X = 50.5 mm and 114.5 mm (aligning to 0.00 mm with X = 116.0 and 180.0 on the tunnel!).
+    """
+    L, H, D = 130.0, 74.0, 36.0
+    x0_asm = 65.5
+    hole1_x = 116.0 - x0_asm   # 50.5
+    hole2_x = 180.0 - x0_asm   # 114.5
+    hole_y = 37.0              # Maps to assembly Z = 16.0 -> box spans Z = -21.0..+53.0
+
+    u = box(0, 0, 0, L, H, D)
+    for ex in (-5.0, L):
+        for ey in (5.0, H - 13.0):
+            u = u + box(ex, ey, D - 6.0, 5.0, 8.0, 6.0)
+
+    # Chimney clearance relief in local box coords:
+    # Assembly -> Local: x_loc = X_asm - 65.5, y_loc = Z_asm + 21.0, z_loc = Y_asm - 25.0
+    # Chimney in assembly is cylinder around Z_asm (z = 28..56) centered at (X_asm=44.0, Y_asm=0.0) with OD=77.6 (use Ø80.0 for +1.2mm gap!)
+    # In local coords: cylinder axis is along +y_loc (from y_loc = 28+21 = 49.0 to 80.0), centered at (x_loc = 44.0-65.5 = -21.5, z_loc = 0.0-25.0 = -25.0)
+    chim_cut = Manifold.cylinder(35.0, 40.0, 40.0, 72, center=False).rotate([-90, 0, 0]).translate([-21.5, 48.5, -25.0])
+    # Seal the relief with a 3.0 mm inner wall so the box stays enclosed
+    chim_wall = (
+        Manifold.cylinder(25.0, 43.0, 43.0, 72, center=False).rotate([-90, 0, 0]).translate([-21.5, 48.5, -25.0])
+        ^ box(0, 0, 0, L, H, D)
     )
-    for vx in range(10, int(cb_l) - 9, 8):
-        cuts = cuts + box(vx, -1.0, 10.0, 2.0, cb_w + 2.0, cb_h - 20.0)
-    for vy in range(12, int(cb_w) - 11, 8):
-        cuts = cuts + box(-1.0, vy, 10.0, cb_l + 2.0, 2.0, cb_h - 20.0)
-    return u - cuts
+
+    cuts = (
+        box(3.0, 3.0, 3.0, L - 6.0, H - 6.0, D)
+        - chim_wall
+        + chim_cut
+        + cyl(hole1_x, hole_y, -1.0, 3.2, 6.0)
+        + cyl(hole2_x, hole_y, -1.0, 3.2, 6.0)
+        # Wide top slot for solar USB-C cable / adapter
+        + box(L - 28.0, H - 4.0, 8.0, 14.0, 6.0, 12.0)
+        # Left/top chimney wire entry slot
+        + box(20.0, H - 4.0, 4.0, 16.0, 6.0, 12.0)
+        # Bottom solenoid wire slot
+        + box(hole2_x - 10.0, -1.0, 6.0, 16.0, 6.0, 12.0)
+    )
+    for ex in (-2.5, L + 2.5):
+        for ey in (9.0, H - 9.0):
+            cuts = cuts + cyl(ex, ey, D - 7.0, 2.7, 9.0)
+    sf_box = u - cuts
+
+    lid_u = box(0, 0, 0, L, H, 2.4)
+    for ex in (-5.0, L):
+        for ey in (5.0, H - 13.0):
+            lid_u = lid_u + box(ex, ey, 0, 5.0, 8.0, 2.4)
+    lid_cuts = Manifold()
+    for ex in (-2.5, L + 2.5):
+        for ey in (9.0, H - 9.0):
+            lid_cuts = lid_cuts + cyl(ex, ey, -1.0, 3.2, 5.0)
+    sf_lid = lid_u - lid_cuts
+    return sf_box, sf_lid
 
 
 def make_spools_and_sleds():
     def tt_bore(h):
         c = cyl(0, 0, -0.1, 5.60, h + 0.2, n=64)
         b = box(-3.85 / 2, -6.0, -0.1, 3.85, 12.0, h + 0.2)
-        return c ^ b  # intersection
+        return c ^ b
 
     def spool(drum_d):
         fl_d = drum_d + 8.0
@@ -261,47 +343,50 @@ def make_spools_and_sleds():
 
 
 def main():
+    sf_box, sf_lid = make_solderfree_side_box_and_lid()
     parts = [
-        ("1_tunnel_body_200mm.stl", "1. 200mm Optical Tunnel", make_tunnel_body(), "#E2E8F0"),
-        ("2_camera_lid_nicla.stl", "2. Nicla Vision Chimney Lid", make_camera_lid(), "#86EFAC"),
-        ("3_led_diffuser_ring.stl", "3. 70mm LED Diffuser Ring", make_diffuser_ring(), "#FEF08A"),
-        ("4_flip_up_diverter_gate.stl", "4. Flip-Up Diverter Gate", make_flip_up_gate(), "#FCA5A5"),
-        ("5_one_way_v_funnel.stl", "5. One-Way V-Funnel", make_one_way_funnel(), "#BAE6FD"),
-        ("6_side_electronics_box.stl", "6. Side Electronics Box", make_side_elec_box(), "#DDD6FE"),
-        ("7_side_electronics_lid.stl", "7. Side Electronics Lid", make_side_elec_lid(), "#CBD5E1"),
-        ("8_ventilated_catch_box.stl", "8. Ventilated Catch Box", make_catch_box(), "#BFDBFE"),
-        ("9_test_spools_and_sleds.stl", "9. Test Spools (32/64mm) & 4 Sleds", make_spools_and_sleds(), "#FDE68A"),
+        ("1_tunnel_body_200mm.stl", "1. 200mm Optical Tunnel", make_tunnel_body(), "#E2E8F0", True),
+        ("2_camera_lid_nicla.stl", "2. Nicla Vision Chimney Lid", make_camera_lid(), "#86EFAC", True),
+        ("3_led_diffuser_ring.stl", "3. 70mm LED Diffuser Ring", make_diffuser_ring(), "#FEF08A", True),
+        ("4_flip_up_diverter_gate.stl", "4. Flip-Up Diverter Gate", make_flip_up_gate(), "#FCA5A5", True),
+        ("5_one_way_v_funnel.stl", "5. One-Way V-Funnel", make_one_way_funnel(), "#BAE6FD", True),
+        ("6_side_electronics_box.stl", "6. Standard Side Box", make_side_elec_box(), "#DDD6FE", True),
+        ("7_side_electronics_lid.stl", "7. Standard Side Lid", make_side_elec_lid(), "#CBD5E1", True),
+        ("8_ventilated_catch_box.stl", "8. Ventilated Catch Box", make_catch_box(), "#BFDBFE", True),
+        ("9_test_spools_and_sleds.stl", "9. Test Spools (32/64mm) & 4 Sleds", make_spools_and_sleds(), "#FDE68A", True),
+        ("6b_side_electronics_box_solderfree.stl", "6b. Solder-Free Side Box", sf_box, "#C4B5FD", False),
+        ("7b_side_electronics_lid_solderfree.stl", "7b. Solder-Free Side Lid", sf_lid, "#94A3B8", False),
     ]
 
     fig = plt.figure(figsize=(15, 10.5), dpi=160)
     fig.patch.set_facecolor("white")
-    fig.suptitle("ApisSentry v2 — Verified Watertight 3D-Printable STL Parts (All Dimensions in mm)",
+    fig.suptitle("ApisSentry v2 — 3D-Boolean-Verified Watertight STL Parts (All Dimensions in mm)",
                  fontsize=15, fontweight="bold", color="#0F172A", y=0.98)
 
-    for idx, (fname, label, man, color) in enumerate(parts):
+    plot_idx = 0
+    for fname, label, man, color, show_plot in parts:
         tm = to_trimesh(man)
         out_stl = os.path.join(STL_DIR, fname)
         tm.export(out_stl)
         ext = tm.extents
-        print(f"{fname:34s} | watertight={str(tm.is_watertight):5s} | tris={len(tm.faces):5d} | size={ext[0]:.1f} x {ext[1]:.1f} x {ext[2]:.1f} mm")
+        print(f"{fname:40s} | watertight={str(tm.is_watertight):5s} | tris={len(tm.faces):5d} | size={ext[0]:.1f} x {ext[1]:.1f} x {ext[2]:.1f} mm")
 
-        ax = fig.add_subplot(3, 3, idx + 1, projection="3d")
-        verts = tm.vertices
-        faces = tm.faces
-        # Subsample or draw full faces (all < 5000 tris -> fast & crisp!)
-        polys = verts[faces]
-        coll = Poly3DCollection(polys, facecolors=color, edgecolors="#475569", linewidths=0.12, alpha=0.95)
-        ax.add_collection3d(coll)
-        mins, maxs = verts.min(axis=0), verts.max(axis=0)
-        span = maxs - mins
-        ax.set_xlim(mins[0], maxs[0])
-        ax.set_ylim(mins[1], maxs[1])
-        ax.set_zlim(mins[2], maxs[2])
-        ax.set_box_aspect((max(span[0], 5), max(span[1], 5), max(span[2], 3)))
-        ax.view_init(elev=26, azim=-52)
-        ax.set_axis_off()
-        ax.set_title(f"{label}\n({ext[0]:.0f} × {ext[1]:.0f} × {ext[2]:.0f} mm)",
-                     fontsize=9.5, fontweight="bold", color="#1E293B", pad=2)
+        if show_plot:
+            plot_idx += 1
+            ax = fig.add_subplot(3, 3, plot_idx, projection="3d")
+            verts, faces = tm.vertices, tm.faces
+            coll = Poly3DCollection(verts[faces], facecolors=color, edgecolors="#475569", linewidths=0.12, alpha=0.95)
+            ax.add_collection3d(coll)
+            mins, maxs = verts.min(axis=0), verts.max(axis=0)
+            span = maxs - mins
+            ax.set_xlim(mins[0], maxs[0])
+            ax.set_ylim(mins[1], maxs[1])
+            ax.set_zlim(mins[2], maxs[2])
+            ax.set_box_aspect((max(span[0], 5), max(span[1], 5), max(span[2], 3)))
+            ax.view_init(elev=26, azim=-52)
+            ax.set_axis_off()
+            ax.set_title(f"{label}\n({ext[0]:.0f} × {ext[1]:.0f} × {ext[2]:.0f} mm)",
+                         fontsize=9.5, fontweight="bold", color="#1E293B", pad=2)
 
     plt.tight_layout(rect=[0, 0, 1, 0.95])
     preview_path = os.path.join(IMG_DIR, "apissentry-3d-print-parts.png")

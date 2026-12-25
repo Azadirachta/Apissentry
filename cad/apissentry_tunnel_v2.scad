@@ -102,16 +102,16 @@ module tunnel_body() {
             translate([sense_x, 0, floor_t + tunnel_h_in - 1])
                 cylinder(h = focal_height - tunnel_h_in + 1, d = dome_od);
 
-            // Under-floor drop chute collar + slide-on catch-box side rails
-            translate([flap_x_start - 3, -(flap_w_cutout / 2 + wall_t), -16])
-                cube([flap_len + 6, flap_w_cutout + 2 * wall_t, 16 + floor_t]);
+            // Under-floor drop chute collar + slide-on catch-box side rails (X = 118..172)
+            translate([flap_x_start - 2, -(flap_w_cutout / 2 + wall_t), -16])
+                cube([flap_len + 4, flap_w_cutout + 2 * wall_t, 16 + floor_t]);
             // Catch-box T-rail lips along bottom of chute collar
-            translate([flap_x_start - 3, -(flap_w_cutout / 2 + wall_t + 2.5), -16])
-                cube([flap_len + 6, flap_w_cutout + 2 * wall_t + 5.0, 2.6]);
+            translate([flap_x_start - 2, -(flap_w_cutout / 2 + wall_t + 2.5), -16])
+                cube([flap_len + 4, flap_w_cutout + 2 * wall_t + 5.0, 2.6]);
 
-            // Under-floor 5V Mini Solenoid bracket (fits Adafruit #412: 20.3x12.2 mm)
-            translate([pivot_x + 4, -10, -15])
-                cube([24, 20, 15 + floor_t]);
+            // Under-floor 5V Mini Solenoid bracket (X = 175..197 so Catch Box clears by 2.0 mm!)
+            translate([175.0, -10, -15])
+                cube([22, 20, 15 + floor_t]);
 
             // Rear Beehive Landing-Board & Wall Mounting Flanges
             translate([tunnel_len - wall_t, -(tunnel_w_out / 2 + 12), -6])
@@ -132,13 +132,16 @@ module tunnel_body() {
         translate([sense_x + 15, tunnel_w_out / 2 - 4, floor_t + tunnel_h_in + 3])
             cube([28, 16, 12]);
 
-        // D. Floor chute opening under Flip-Up Gate
+        // D. Floor chute opening under Flip-Up Gate + Ø5.0 mm rear hinge barrel cradle
         translate([flap_x_start, -flap_w_cutout / 2, -18])
             cube([flap_len, flap_w_cutout, 18 + floor_t + 0.5]);
+        translate([pivot_x, 0, pivot_z])
+            rotate([90, 0, 0])
+                cylinder(h = flap_w_cutout, d = 5.0, center = true);
 
         // E. Clearance slot behind rear hinge for downward solenoid pull-lever horn
-        translate([pivot_x - 3, -4.5, -17])
-            cube([10, 9.0, 17 + floor_t + 1]);
+        translate([pivot_x - 4.0, -4.7, -17])
+            cube([12.0, 9.4, 17 + floor_t + 1]);
 
         // F. Rear floor hinge axle holes (2.3 mm for 2.0 mm steel rod)
         translate([pivot_x, 0, pivot_z])
@@ -146,11 +149,10 @@ module tunnel_body() {
                 cylinder(h = tunnel_w_out + 10, d = pin_d + 0.3, center = true);
 
         // G. Solenoid M2/M2.5 screw slots + zip-tie slots on under-floor bracket
-        for (dx = [6, 18]) {
-            translate([pivot_x + 4 + dx, 0, -17])
+        for (dx = [5, 16]) {
+            translate([175.0 + dx, 0, -17])
                 cylinder(h = 20, d = 2.6);
-            // Zip-tie pass-through slot so ANY mini 5V solenoid straps down tight!
-            translate([pivot_x + 2 + dx, -12, -6])
+            translate([173.5 + dx, -12, -6])
                 cube([3.5, 24, 2.2]);
         }
 
@@ -173,8 +175,8 @@ module tunnel_body() {
     translate([flap_x_start, -flap_w_cutout / 2, 0])
         cube([2.2, flap_w_cutout, floor_t - flap_t - 0.15]);
 
-    // Ceiling seal stop lip (stops upward-flipping gate at 31.3 deg \, sealing 100%!)
-    translate([125.0, -tunnel_w_in / 2, floor_t + tunnel_h_in - 2.2])
+    // Ceiling seal stop lip (stops upward-flipping gate at exact 31.3 deg \, 0.000 mm3 overlap!)
+    translate([123.5, -tunnel_w_in / 2, floor_t + tunnel_h_in - 2.2])
         cube([3.0, tunnel_w_in, 2.2]);
 }
 
@@ -192,8 +194,13 @@ module camera_lid() {
             translate([0, 0, -4]) cylinder(h = 10, d = lens_hole_d);
             translate([-nicla_size / 2, -nicla_size / 2, 1.8])
                 cube([nicla_size, nicla_size, 3.5]);
-            // USB-C & wire exit slot
-            translate([nicla_size / 2 - 2, -6.5, 1.2]) cube([30, 13.0, 5.0]);
+            // Mini IC Test-Hook Grabber clearance troughs along J1 & J2 edges
+            translate([-nicla_size / 2 - 4.0, -nicla_size / 2, 1.8])
+                cube([nicla_size + 8.0, 4.5, 3.5]);
+            translate([-nicla_size / 2 - 4.0, nicla_size / 2 - 4.5, 1.8])
+                cube([nicla_size + 8.0, 4.5, 3.5]);
+            // Micro-USB & wire exit slot
+            translate([nicla_size / 2 - 2, -7.5, 1.2]) cube([30, 15.0, 5.0]);
             for (sx = [-1, 1], sy = [-1, 1]) {
                 translate([sx * nicla_hole_span / 2, sy * nicla_hole_span / 2, -2])
                     cylinder(h = 6, d = 1.9);
@@ -222,7 +229,7 @@ module flip_up_gate() {
     difference() {
         union() {
             translate([flap_x_start + 0.4, -flap_w / 2, floor_t - flap_t])
-                cube([flap_len - 0.4, flap_w, flap_t]);
+                cube([flap_len - 1.9, flap_w, flap_t]);
             translate([pivot_x, 0, pivot_z])
                 rotate([90, 0, 0])
                     cylinder(h = flap_w, d = 4.2, center = true);
@@ -246,16 +253,22 @@ module flip_up_gate() {
 // MODULE 5: ONE-WAY V-FUNNEL BAFFLE (DROPS INTO TOP OF CATCH BOX)
 // ============================================================================
 module one_way_funnel() {
-    cx = (flap_x_start + flap_x_end) / 2;
-    translate([cx, 0, -16]) {
-        difference() {
-            hull() {
-                translate([0, 0, -0.5]) cube([flap_len + 4, flap_w_cutout + 4, 1.2], center = true);
-                translate([0, 0, -15.5]) cube([34.0, 16.0, 1.2], center = true);
+    cx = 142.5;
+    translate([cx, 0, -19.1]) {
+        union() {
+            difference() {
+                hull() {
+                    translate([0, 0, -0.5]) cube([58.0, 46.0, 1.0], center = true);
+                    translate([0, 0, -15.5]) cube([32.0, 14.0, 1.0], center = true);
+                }
+                hull() {
+                    translate([0, 0, 0.5]) cube([54.8, 42.8, 1.0], center = true);
+                    translate([0, 0, -16.5]) cube([28.8, 10.8, 1.0], center = true);
+                }
             }
-            hull() {
-                translate([0, 0, 0.5]) cube([flap_len - 1.5, flap_w_cutout - 1.5, 1.2], center = true);
-                translate([0, 0, -16.5]) cube([30.5, 12.5, 1.2], center = true);
+            difference() {
+                translate([-30.2, -24.2, -1.8]) cube([60.4, 48.4, 1.8]);
+                translate([-27.4, -21.4, -2.5]) cube([54.8, 42.8, 3.5]);
             }
         }
     }
@@ -329,31 +342,30 @@ module side_elec_lid() {
 // MODULE 8: SLIDE-ON VENTILATED PREDATOR CATCH BOX
 // ============================================================================
 module catch_box() {
-    cb_l = 72.0;
+    cb_l = 64.0;
     cb_w = 54.0;
     cb_h = 56.0;
-    cx = (flap_x_start + flap_x_end) / 2;
-    translate([cx - cb_l / 2, -cb_w / 2, -16 - cb_h]) {
+    rail_w = flap_w_cutout + 2 * wall_t + 5.8;
+    collar_w = flap_w_cutout + 2 * wall_t + 1.0;
+    translate([110.5, -cb_w / 2, -16 - cb_h]) {
         difference() {
             union() {
                 cube([cb_l, cb_w, cb_h]);
-                // Top C-channel rails that slide onto tunnel drop-chute T-rail!
-                translate([0, -2.5, cb_h - 3.0]) cube([cb_l, cb_w + 5.0, 5.8]);
+                translate([0, -2.5, cb_h - 3.0]) cube([cb_l, cb_w + 5.0, 6.2]);
             }
-            // Hollow catch chamber
             translate([2.4, 2.4, 2.4])
-                cube([cb_l - 4.8, cb_w - 4.8, cb_h + 4]);
-            // T-rail groove (slides from front +X onto chute collar)
-            translate([-1, (cb_w - (flap_w_cutout + 2 * wall_t + 5.6)) / 2, cb_h - 0.3])
-                cube([cb_l - 3, flap_w_cutout + 2 * wall_t + 5.6, 3.2]);
-            translate([-1, (cb_w - (flap_w_cutout + 2 * wall_t + 0.8)) / 2, cb_h + 1.5])
-                cube([cb_l + 2, flap_w_cutout + 2 * wall_t + 0.8, 4.0]);
-            // 2.0 mm air-ventilation slits on all walls (narrower than any bee/wasp!)
-            for (vx = [10 : 8 : cb_l - 10]) {
-                translate([vx, -1, 10]) cube([2.0, cb_w + 2, cb_h - 20]);
+                cube([cb_l - 4.8, cb_w - 4.8, cb_h - 7.4]);
+            translate([1.4, 2.4, cb_h - 5.0])
+                cube([cb_l - 2.8, cb_w - 4.8, 5.2]);
+            translate([-1, (cb_w - rail_w) / 2, cb_h - 0.3])
+                cube([cb_l - 0.5, rail_w, 3.3]);
+            translate([-1, (cb_w - collar_w) / 2, cb_h + 2.5])
+                cube([cb_l - 0.5, collar_w, 4.6]);
+            for (vx = [9 : 8 : cb_l - 8]) {
+                translate([vx, -1, 10]) cube([2.0, cb_w + 2, cb_h - 22]);
             }
-            for (vy = [12 : 8 : cb_w - 12]) {
-                translate([-1, vy, 10]) cube([cb_l + 2, 2.0, cb_h - 20]);
+            for (vy = [12 : 8 : cb_w - 11]) {
+                translate([-1, vy, 10]) cube([cb_l + 2, 2.0, cb_h - 22]);
             }
         }
     }

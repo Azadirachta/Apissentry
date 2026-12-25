@@ -48,11 +48,11 @@ pivot_x         = flap_x_end - 1.5;                 // 168.5 mm rear floor hinge
 pivot_z         = floor_t - flap_t / 2;             // 2.20 mm
 pin_d           = 2.0;    // 2.0 mm stainless steel hinge axle (cut to 56 mm)
 
-// --- 3. Side Electronics Box (fits 18650 holder + TP4056 + MT3608 + IRF520) ---
-sbox_len        = 92.0;   // 86 mm inner length (fits 77.5 mm 18650 holder)
-sbox_h          = 60.0;   // 54 mm inner height
-sbox_depth      = 29.0;   // 26 mm inner depth
-sbox_x0         = 102.0;  // Mounted along rear-right tunnel wall
+// --- 3. Flush 32.0 mm Horizontal Side Electronics Box (same 32.0 mm height as tunnel!) ---
+sbox_len        = 96.0;   // 90 mm inner length
+sbox_w          = 62.0;   // 56 mm inner width
+sbox_h          = 32.0;   // FLUSH with tunnel floor (Z=0) and tunnel roof (Z=32)!
+sbox_x0         = 94.0;   // M3 bolt holes align with X=116 and X=180 on right tunnel wall
 
 // ============================================================================
 // PART SELECTOR
@@ -275,65 +275,54 @@ module one_way_funnel() {
 }
 
 // ============================================================================
-// MODULE 6: SIDE ELECTRONICS BOX (BOLTS TO RIGHT WALL OF TUNNEL)
+// MODULE 6: FLUSH 32.0mm HORIZONTAL SIDE ELECTRONICS BOX (SAME HEIGHT AS TUNNEL!)
 // ============================================================================
 module side_elec_box() {
     y0 = tunnel_w_out / 2;
-    z0 = -12.0;
     difference() {
         union() {
-            translate([sbox_x0, y0, z0])
-                cube([sbox_len, sbox_depth, sbox_h]);
-            // Four corner M3 lid-mounting ears
-            for (ex = [sbox_x0 - 5, sbox_x0 + sbox_len], ez = [z0 + 4, z0 + sbox_h - 12]) {
-                translate([ex, y0 + sbox_depth - 6, ez])
-                    cube([5, 6, 8]);
+            translate([sbox_x0, y0, 0])
+                cube([sbox_len, sbox_w, sbox_h]);
+            for (ex = [sbox_x0 - 5, sbox_x0 + sbox_len], ey = [y0 + 6, y0 + sbox_w - 14]) {
+                translate([ex, ey, sbox_h - 8])
+                    cube([5, 8, 8]);
             }
         }
-        // Hollow interior (86 x 26 x 54 mm)
-        translate([sbox_x0 + 3, y0 + 3, z0 + 3])
-            cube([sbox_len - 6, sbox_depth, sbox_h - 6]);
-        // Two M3 holes through back wall to bolt onto tunnel right wall
-        for (sx = [sbox_x0 + 14, sbox_x0 + sbox_len - 14]) {
-            translate([sx, y0 - 1, floor_t + tunnel_h_in / 2])
-                rotate([-90, 0, 0])
-                    cylinder(h = 6, d = 3.2);
+        // Open-top hollow tray (90 x 56 x 29 mm)
+        translate([sbox_x0 + 3, y0 + 3, 3])
+            cube([sbox_len - 6, sbox_w - 6, sbox_h]);
+        for (sx = [sbox_x0 + 22, sbox_x0 + 86]) {
+            translate([sx, y0 + 1.5, floor_t + tunnel_h_in / 2])
+                rotate([90, 0, 0])
+                    cylinder(h = 8, d = 3.2, center = true);
         }
-        // Top solar cable grommet slot (6.5 mm) + left chimney-wire entry slot + bottom solenoid wire slot
-        translate([sbox_x0 + sbox_len - 18, y0 + 12, z0 + sbox_h - 4])
-            cylinder(h = 8, d = 6.5);
-        translate([sbox_x0 - 1, y0 + 5, z0 + sbox_h - 18])
-            cube([6, 12, 10]);
-        translate([sbox_x0 + 25, y0 + 5, z0 - 1])
-            cube([14, 10, 6]);
-        // Corner ear M3 pilot holes
-        for (ex = [sbox_x0 - 2.5, sbox_x0 + sbox_len + 2.5], ez = [z0 + 8, z0 + sbox_h - 8]) {
-            translate([ex, y0 + sbox_depth - 7, ez])
-                rotate([-90, 0, 0])
-                    cylinder(h = 9, d = 2.7);
+        translate([sbox_x0 + 6, y0 - 1, sbox_h - 9]) cube([16, 6, 10]);
+        translate([sbox_x0 + sbox_len - 4, y0 + sbox_w - 22, sbox_h - 9]) cube([6, 10, 10]);
+        translate([sbox_x0 + 74, y0 - 1, 3]) cube([14, 6, 8]);
+        for (ex = [sbox_x0 - 2.5, sbox_x0 + sbox_len + 2.5], ey = [y0 + 10, y0 + sbox_w - 10]) {
+            translate([ex, ey, sbox_h - 7])
+                cylinder(h = 9, d = 2.7);
         }
     }
 }
 
 // ============================================================================
-// MODULE 7: SIDE ELECTRONICS BOX LID
+// MODULE 7: TOP-OPENING LID FOR FLUSH 32.0mm SIDE ELECTRONICS BOX
 // ============================================================================
 module side_elec_lid() {
-    y0 = tunnel_w_out / 2 + sbox_depth;
-    z0 = -12.0;
+    y0 = tunnel_w_out / 2;
     difference() {
         union() {
-            translate([sbox_x0, y0, z0])
-                cube([sbox_len, 2.4, sbox_h]);
-            for (ex = [sbox_x0 - 5, sbox_x0 + sbox_len], ez = [z0 + 4, z0 + sbox_h - 12]) {
-                translate([ex, y0, ez])
-                    cube([5, 2.4, 8]);
+            translate([sbox_x0, y0, sbox_h])
+                cube([sbox_len, sbox_w, 2.4]);
+            for (ex = [sbox_x0 - 5, sbox_x0 + sbox_len], ey = [y0 + 6, y0 + sbox_w - 14]) {
+                translate([ex, ey, sbox_h])
+                    cube([5, 8, 2.4]);
             }
         }
-        for (ex = [sbox_x0 - 2.5, sbox_x0 + sbox_len + 2.5], ez = [z0 + 8, z0 + sbox_h - 8]) {
-            translate([ex, y0 - 1, ez])
-                rotate([-90, 0, 0])
-                    cylinder(h = 6, d = 3.2);
+        for (ex = [sbox_x0 - 2.5, sbox_x0 + sbox_len + 2.5], ey = [y0 + 10, y0 + sbox_w - 10]) {
+            translate([ex, ey, sbox_h - 1])
+                cylinder(h = 5, d = 3.2);
         }
     }
 }

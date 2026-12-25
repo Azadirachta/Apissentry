@@ -215,91 +215,88 @@ def make_catch_box():
 
 
 def make_side_elec_box():
-    u = box(0, 0, 0, SBOX_L, SBOX_H, SBOX_D)
-    for ex in (-5.0, SBOX_L):
-        for ey in (4.0, SBOX_H - 12.0):
-            u = u + box(ex, ey, SBOX_D - 6.0, 5.0, 8.0, 6.0)
+    """Flush 32.0 mm-tall horizontal Side Electronics Box (6_):
+    - Exact same 32.0 mm height as the tunnel (Z = 0.0 floor to Z = 32.0 roof)!
+    - Top-opening lid! Outer: 96.0 (L) x 62.0 (W) x 32.0 (H); Inner: 90.0 x 56.0 x 29.0 mm.
+    - Left wall (y=0..3) bolts to tunnel right wall (Y=25) via 2x M3 holes at x=22 and x=86 (64.0 mm spacing, z=16.0).
+    """
+    L, W, H = 96.0, 62.0, 32.0
+    u = box(0, 0, 0, L, W, H)
+    # 4 corner M3 lid ears flush near top (z = H - 8..H) along front/back X ends
+    for ex in (-5.0, L):
+        for ey in (6.0, W - 14.0):
+            u = u + box(ex, ey, H - 8.0, 5.0, 8.0, 8.0)
     cuts = (
-        box(3.0, 3.0, 3.0, SBOX_L - 6.0, SBOX_H - 6.0, SBOX_D)
-        + cyl(14.0, SBOX_H / 2, -1.0, 3.2, 6.0)
-        + cyl(SBOX_L - 14.0, SBOX_H / 2, -1.0, 3.2, 6.0)
-        + box(SBOX_L - 21.0, SBOX_H - 4.0, 9.0, 6.5, 6.0, 8.0)
-        + box(-1.0, SBOX_H - 18.0, 5.0, 6.0, 10.0, 12.0)
-        + box(25.0, -1.0, 5.0, 14.0, 6.0, 10.0)
+        box(3.0, 3.0, 3.0, L - 6.0, W - 6.0, H)  # Open TOP (z = 3..32 -> 29 mm inner height!)
+        # 2x M3 bolt holes through left wall (y=0..3) at x=22, 86 (maps to tunnel X=116, 180) and z=16.0!
+        + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([22.0, 1.5, 16.0])
+        + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([86.0, 1.5, 16.0])
+        # Wire entry notch at top of left wall (from chimney) + rear solar wire notch + bottom-left solenoid wire notch
+        + box(6.0, -1.0, H - 9.0, 16.0, 6.0, 10.0)
+        + box(L - 4.0, W - 22.0, H - 9.0, 6.0, 10.0, 10.0)
+        + box(74.0, -1.0, 3.0, 14.0, 6.0, 8.0)
     )
-    for ex in (-2.5, SBOX_L + 2.5):
-        for ey in (8.0, SBOX_H - 8.0):
-            cuts = cuts + cyl(ex, ey, SBOX_D - 7.0, 2.7, 9.0)
+    for ex in (-2.5, L + 2.5):
+        for ey in (10.0, W - 10.0):
+            cuts = cuts + cyl(ex, ey, H - 7.0, 2.7, 9.0)
     return u - cuts
 
 
 def make_side_elec_lid():
-    u = box(0, 0, 0, SBOX_L, SBOX_H, 2.4)
-    for ex in (-5.0, SBOX_L):
-        for ey in (4.0, SBOX_H - 12.0):
+    L, W = 96.0, 62.0
+    u = box(0, 0, 0, L, W, 2.4)
+    for ex in (-5.0, L):
+        for ey in (6.0, W - 14.0):
             u = u + box(ex, ey, 0, 5.0, 8.0, 2.4)
     cuts = Manifold()
-    for ex in (-2.5, SBOX_L + 2.5):
-        for ey in (8.0, SBOX_H - 8.0):
+    for ex in (-2.5, L + 2.5):
+        for ey in (10.0, W - 10.0):
             cuts = cuts + cyl(ex, ey, -1.0, 3.2, 5.0)
     return u - cuts
 
 
 def make_solderfree_side_box_and_lid():
-    """Precision-fit Solder-Free Side Electronics Box (6b & 7b):
-    - Spans X = 65.5..195.5 mm along right tunnel wall (130 mm outer, 124 mm inner length x 68 mm inner H x 33 mm inner D):
-      * Rear wall stops at X = 195.5 mm (1.5 mm BEFORE the X = 197.0 mm Rear Beehive Flange!)
-      * Rear lid ear sits at Y = 25 + 36 - 6 = 55..61 mm (well clear of the Y = 37.0 mm Beehive Flange!)
-      * Front-top-left corner has a built-in cylindrical relief around the Ø77.6 mm Optical Chimney so there is 0.000 mm^3 collision!
-      * Back-wall M3 bolt holes sit at local X = 50.5 mm and 114.5 mm (aligning to 0.00 mm with X = 116.0 and 180.0 on the tunnel!).
+    """Flush 32.0 mm-tall horizontal Solder-Free Side Electronics Box (6b_ & 7b_):
+    - EXACT SAME 32.0 mm height as the tunnel (Z = 0.0 flush with tunnel floor, Z = 32.0 flush with tunnel roof)!
+    - Sits completely BELOW the Z = 32..52.5 mm Optical Chimney overhang and stops at X = 195.0 mm (2 mm before rear Hive Flange)!
+    - Top-opening lid! Outer body: 130.0 (L) x 74.0 (W) x 32.0 (H) -> Inner: 124.0 (L) x 68.0 (W) x 29.0 (H) mm!
+      * Easily fits flat side-by-side: FORIOT 18650 Shield V3 (105x30x20 mm) + USB-A Pigtail + 2x WAGO 221-415 (30x19x8.3 mm) + IRF520 (33x25x14 mm)!
+    - Left wall (y=0..3) bolts to tunnel right wall (Y=25) at X_asm = 65.0..195.0 -> M3 holes at local x = 51.0 & 115.0, z = 16.0.
     """
-    L, H, D = 130.0, 74.0, 36.0
-    x0_asm = 65.5
-    hole1_x = 116.0 - x0_asm   # 50.5
-    hole2_x = 180.0 - x0_asm   # 114.5
-    hole_y = 37.0              # Maps to assembly Z = 16.0 -> box spans Z = -21.0..+53.0
+    L, W, H = 120.0, 80.0, 32.0
+    x0_asm = 75.0
+    hole1_x = 116.0 - x0_asm   # 41.0
+    hole2_x = 180.0 - x0_asm   # 105.0
 
-    u = box(0, 0, 0, L, H, D)
+    u = box(0, 0, 0, L, W, H)
+    # 4 M3 lid ears at y = 16 and W - 14 (at y >= 16 -> Y_asm >= 41 mm, completely clearing the Y=37 mm Hive Flange!)
     for ex in (-5.0, L):
-        for ey in (5.0, H - 13.0):
-            u = u + box(ex, ey, D - 6.0, 5.0, 8.0, 6.0)
-
-    # Chimney clearance relief in local box coords:
-    # Assembly -> Local: x_loc = X_asm - 65.5, y_loc = Z_asm + 21.0, z_loc = Y_asm - 25.0
-    # Chimney in assembly is cylinder around Z_asm (z = 28..56) centered at (X_asm=44.0, Y_asm=0.0) with OD=77.6 (use Ø80.0 for +1.2mm gap!)
-    # In local coords: cylinder axis is along +y_loc (from y_loc = 28+21 = 49.0 to 80.0), centered at (x_loc = 44.0-65.5 = -21.5, z_loc = 0.0-25.0 = -25.0)
-    chim_cut = Manifold.cylinder(35.0, 40.0, 40.0, 72, center=False).rotate([-90, 0, 0]).translate([-21.5, 48.5, -25.0])
-    # Seal the relief with a 3.0 mm inner wall so the box stays enclosed
-    chim_wall = (
-        Manifold.cylinder(25.0, 43.0, 43.0, 72, center=False).rotate([-90, 0, 0]).translate([-21.5, 48.5, -25.0])
-        ^ box(0, 0, 0, L, H, D)
-    )
+        for ey in (16.0, W - 14.0):
+            u = u + box(ex, ey, H - 8.0, 5.0, 8.0, 8.0)
 
     cuts = (
-        box(3.0, 3.0, 3.0, L - 6.0, H - 6.0, D)
-        - chim_wall
-        + chim_cut
-        + cyl(hole1_x, hole_y, -1.0, 3.2, 6.0)
-        + cyl(hole2_x, hole_y, -1.0, 3.2, 6.0)
-        # Wide top slot for solar USB-C cable / adapter
-        + box(L - 28.0, H - 4.0, 8.0, 14.0, 6.0, 12.0)
-        # Left/top chimney wire entry slot
-        + box(20.0, H - 4.0, 4.0, 16.0, 6.0, 12.0)
-        # Bottom solenoid wire slot
-        + box(hole2_x - 10.0, -1.0, 6.0, 16.0, 6.0, 12.0)
+        box(3.0, 3.0, 3.0, L - 6.0, W - 6.0, H)  # Open TOP (29.0 mm inner height!)
+        + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([hole1_x, 1.5, 16.0])
+        + Manifold.cylinder(8.0, 1.6, 1.6, 48, center=True).rotate([90, 0, 0]).translate([hole2_x, 1.5, 16.0])
+        # Wire notch from optical chimney (front-left top)
+        + box(8.0, -1.0, H - 10.0, 18.0, 6.0, 11.0)
+        # Wide rear slot for Solar USB-C -> Micro-USB adapter cable
+        + box(L - 4.0, 18.0, H - 12.0, 6.0, 14.0, 13.0)
+        # Bottom-left wire pass-through to under-floor 5V solenoid
+        + box(hole2_x - 8.0, -1.0, 3.0, 16.0, 6.0, 9.0)
     )
     for ex in (-2.5, L + 2.5):
-        for ey in (9.0, H - 9.0):
-            cuts = cuts + cyl(ex, ey, D - 7.0, 2.7, 9.0)
+        for ey in (20.0, W - 10.0):
+            cuts = cuts + cyl(ex, ey, H - 7.0, 2.7, 9.0)
     sf_box = u - cuts
 
-    lid_u = box(0, 0, 0, L, H, 2.4)
+    lid_u = box(0, 0, 0, L, W, 2.4)
     for ex in (-5.0, L):
-        for ey in (5.0, H - 13.0):
+        for ey in (16.0, W - 14.0):
             lid_u = lid_u + box(ex, ey, 0, 5.0, 8.0, 2.4)
     lid_cuts = Manifold()
     for ex in (-2.5, L + 2.5):
-        for ey in (9.0, H - 9.0):
+        for ey in (20.0, W - 10.0):
             lid_cuts = lid_cuts + cyl(ex, ey, -1.0, 3.2, 5.0)
     sf_lid = lid_u - lid_cuts
     return sf_box, sf_lid

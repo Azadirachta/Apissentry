@@ -11,10 +11,10 @@ All 9 3D-printable components for **ApisSentry v2 (200 mm Optical Tunnel + 31° 
 | `3_led_diffuser_ring.stl` | `71 × 71 × 1.0` | None | Thin white PLA light-diffusing disc below the 70 mm LED ring |
 | `4_flip_up_diverter_gate.stl` | `51 × 37 × 14` | None | Rear-hinged `31.3°` Flip-Up Diverter Gate with downward solenoid pull horn & 1.6 mm fishing-line V-notch |
 | `5_one_way_v_funnel.stl` | `60 × 48 × 16` | None | Snap-in one-way V-funnel baffle with top resting flange that seats on the Catch Box's inner ledge |
-| `6_side_electronics_box.stl` | `102 × 60 × 29` | None | Side enclosure fitting `18650` holder, `TP4056`, `MT3608`, & `IRF520` |
-| `7_side_electronics_lid.stl` | `102 × 60 × 2.4` | None | 4-ear cover lid for the Side Electronics Box |
-| `6b_side_electronics_box_solderfree.stl` | `140 × 74 × 36` | None | Enlarged Solder-Free Side Box (`FORIOT 18650 Shield V3` + `2× WAGO 221-415` + `IRF520`) with chimney relief & hive-flange clearance |
-| `7b_side_electronics_lid_solderfree.stl` | `140 × 74 × 2.4` | None | 4-ear cover lid for the enlarged Solder-Free Side Box |
+| `6_side_electronics_box.stl` | `106 × 62 × 32` | None | **Flush `32.0 mm`-tall** horizontal Side Box (`18650` holder, `TP4056`, `MT3608`, `IRF520`) — exact same height as tunnel! |
+| `7_side_electronics_lid.stl` | `106 × 62 × 2.4` | None | Top-opening 4-ear cover lid for the Standard Side Box |
+| `6b_side_electronics_box_solderfree.stl` | `130 × 80 × 32` | None | **Flush `32.0 mm`-tall** horizontal Solder-Free Side Box (`FORIOT 18650 Shield V3` + `2× WAGO 221-415` + `IRF520` lying flat!) |
+| `7b_side_electronics_lid_solderfree.stl` | `130 × 80 × 2.4` | None | Top-opening 4-ear cover lid for the Solder-Free Side Box |
 | `8_ventilated_catch_box.stl` | `64 × 59 × 59` | None | Slide-on under-porch catch box (`2.0 mm` air slits, inner V-funnel shelf, clears rear solenoid bracket) |
 | `9_test_spools_and_sleds.stl` | `118 × 96 × 16` | None | `32 mm` & `64 mm` TT-motor speed spools + 4 notched blind-trial sleds |
 

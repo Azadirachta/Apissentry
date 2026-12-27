@@ -43,6 +43,7 @@ ApisSentry is a solar-powered beehive entrance tunnel. An Arduino Nicla Vision A
 | `docs/step-by-step-assembly-guide.md` | Step-by-step 3D-print, mechanical assembly, wiring, `5.0V` pre-tuning & calibration guide |
 | `docs/solder-free-wiring-guide.md` | 100% Solder-Free build option using WAGO `221-415` lever hubs, `18650 Battery Shield V3` & clips |
 | `docs/training-image-sources-and-licenses.md` | Verified open-license AI training image datasets & SIMSEF/ISEF usage policies for all 4 species |
+| `docs/nicla-vision-image-capture-to-edge-impulse.md` | Step-by-step guide to connect Arduino Nicla Vision, snap real tunnel photos & upload to Edge Impulse |
 | `docs/hardware-and-wiring.md` | Wiring notes and pinout summary |
 | `docs/test-track-guide.md` | Speed test track build and calibration |
 | `docs/compliance-checklist.md` | SIMSEF/ISEF forms tracker (no personal data) |

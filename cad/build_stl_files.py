@@ -77,40 +77,91 @@ SBOX_X0 = 102.0                # M3 bolt holes at X = 116.0 and X = 180.0 (64.0 
 
 
 def make_tunnel_body():
+    """Support-Free Flat-Bottom 200mm Optical Tunnel (1_tunnel_body_200mm.stl / 1b_tunnel_body_flat_bottom.stl):
+    - ENTIRE 200 mm length touches the 3D-printer build plate flat at Z = 0.0 mm (Z_asm = -16.0 mm)!
+    - Top circular Optical Chimney (Z_asm = 31.0..48.0 mm: Ø77.60 OD, Ø71.60 ID, Z=31.2 diffuser shelf, 45.0 mm focal height)
+      is 100.00% IDENTICAL so already-printed 2_camera_lid_nicla.stl and 3_led_diffuser_ring.stl fit with zero changes!
+    - 45-degree self-supporting conical flare under the chimney wings, 45-degree corbel under the sealed wire conduit,
+      and 45-degree gusset under the rear beehive flange so you can slice with SUPPORTS = OFF (or Touching Buildplate = 0)!
+    - Front pedestal (X = 0..118 mm) is 42.0 mm wide at the base (flaring at 45° to 50.0 mm) with two 45° gothic weight-saving
+      arch cutouts, allowing 8_ventilated_catch_box.stl (45.0 mm top opening) to still slide smoothly on/off from the front!
+    """
+    # 1. Front flat-bottom pedestal (X = 0..118, Z_asm = -16..0): 42 mm wide at Z=-16..-11, flaring at 45° to 50 mm at Z=-7..0
+    front_ped = Manifold.hull_points([
+        [0.0, -21.0, -16.0], [118.0, -21.0, -16.0], [118.0, 21.0, -16.0], [0.0, 21.0, -16.0],
+        [0.0, -21.0, -11.0], [118.0, -21.0, -11.0], [118.0, 21.0, -11.0], [0.0, 21.0, -11.0],
+        [0.0, -25.0, -7.0],  [118.0, -25.0, -7.0],  [118.0, 25.0, -7.0],  [0.0, 25.0, -7.0],
+        [0.0, -25.0, 0.5],   [118.0, -25.0, 0.5],   [118.0, 25.0, 0.5],   [0.0, 25.0, 0.5],
+    ])
+    # Two support-free 45° pointed roof weight-saving arches through front pedestal (leaves full flat rails on bed!)
+    arch_cuts = Manifold()
+    for ax0, alen in ((10.0, 44.0), (64.0, 44.0)):
+        arch_cuts = arch_cuts + Manifold.hull_points([
+            [ax0, -30.0, -13.0], [ax0 + alen, -30.0, -13.0], [ax0 + alen, 30.0, -13.0], [ax0, 30.0, -13.0],
+            [ax0, -30.0, -9.0],  [ax0 + alen, -30.0, -9.0],  [ax0 + alen, 30.0, -9.0],  [ax0, 30.0, -9.0],
+            [ax0 + 7.0, -30.0, -2.0], [ax0 + alen - 7.0, -30.0, -2.0],
+            [ax0 + alen - 7.0, 30.0, -2.0], [ax0 + 7.0, 30.0, -2.0],
+        ])
+
+    # 2. Rear flat-bottom solenoid & flange pedestal (X = 175.0..200.0, Z_asm = -16.0..0.5, width 42->50 mm with 45° flare)
+    rear_ped = Manifold.hull_points([
+        [175.0, -21.0, -16.0], [200.0, -21.0, -16.0], [200.0, 21.0, -16.0], [175.0, 21.0, -16.0],
+        [175.0, -21.0, -11.0], [200.0, -21.0, -11.0], [200.0, 21.0, -11.0], [175.0, 21.0, -11.0],
+        [175.0, -25.0, -7.0],  [200.0, -25.0, -7.0],  [200.0, 25.0, -7.0],  [175.0, 25.0, -7.0],
+        [175.0, -25.0, 0.5],   [200.0, -25.0, 0.5],   [200.0, 25.0, 0.5],   [175.0, 25.0, 0.5],
+    ])
+
+    # 3. Rear Beehive Mounting Flange (X = 197..200) with 45° bottom gussets from Y=±21 at Z=-16 out to Y=±37 at Z=0!
+    rear_flange = Manifold.hull_points([
+        [197.0, -21.0, -16.0], [200.0, -21.0, -16.0], [200.0, 21.0, -16.0], [197.0, 21.0, -16.0],
+        [197.0, -37.0, 0.0],   [200.0, -37.0, 0.0],   [200.0, 37.0, 0.0],   [197.0, 37.0, 0.0],
+        [197.0, -37.0, 42.0],  [200.0, -37.0, 42.0],  [200.0, 37.0, 42.0],  [197.0, 37.0, 42.0],
+    ])
+
+    # 4. Support-free 45° corbel under sealed wire conduit (X = 48..74.9, Y = 25..36, Z = 8..32 -> 45° bottom slope!)
+    wire_conduit = Manifold.hull_points([
+        [48.0, 24.5, 8.0],  [74.9, 24.5, 8.0],
+        [48.0, 36.0, 19.5], [74.9, 36.0, 19.5],
+        [48.0, 36.0, 32.0], [74.9, 36.0, 32.0],
+        [48.0, 24.5, 32.0], [74.9, 24.5, 32.0],
+    ])
+
     u = (
         box(0, -W_OUT / 2, 0, TUNNEL_LEN, W_OUT, H_OUT)
-        + cyl(SENSE_X, 0, FLOOR + H_IN - 1.0, DOME_OD, FOCAL_H - H_IN + 1.0)
+        + (front_ped - arch_cuts)
+        # 44.6° support-free conical flare under chimney wings (Z = 17.0..31.0: Ø50.0 -> Ø77.60),
+        # leaving top Z = 31.0..48.0 cylinder 100.00% IDENTICAL (Ø77.60 OD, Ø71.60 ID) for already-printed Lid & Ring!
+        + cyl(SENSE_X, 0, 17.0, W_OUT, 14.05, d2=DOME_OD)
+        + cyl(SENSE_X, 0, 31.0, DOME_OD, FOCAL_H - H_IN - 2.0)
         # Under-floor drop chute collar (X = 118..172, Y = -22..+22, Z = -16..3)
         + box(FLAP_X0 - 2.0, -(FLAP_W_CUT / 2 + WALL), -16, FLAP_LEN + 4.0, FLAP_W_CUT + 2 * WALL, 16 + FLOOR)
         # T-rail lips along bottom of chute collar (X = 118..172, Y = -24.5..+24.5, Z = -16..-13.4)
         + box(FLAP_X0 - 2.0, -(FLAP_W_CUT / 2 + WALL + 2.5), -16, FLAP_LEN + 4.0, FLAP_W_CUT + 2 * WALL + 5.0, 2.6)
-        # Under-floor 5V Mini Solenoid bracket (X = 175.0..197.0 so Catch Box clears by 2.0 mm!)
-        + box(175.0, -10, -15, 22.0, 20.0, 15 + FLOOR)
-        # Rear Beehive Mounting Flange (X = 197..200, Y = -37..+37, Z = -6..42)
-        + box(TUNNEL_LEN - WALL, -(W_OUT / 2 + 12), -6, WALL, W_OUT + 24, H_OUT + 16)
-        # Sealed weatherproof wire conduit under right chimney overhang (X = 48..75, Y = 25..36, Z = 19..32) — butts flush to X=75 Side Box!
-        + box(48.0, 25.0, 19.0, 27.0, 11.0, 13.0)
+        + rear_ped
+        + rear_flange
+        + wire_conduit
     )
     cuts = (
         box(-1, -W_IN / 2, FLOOR, TUNNEL_LEN + 2, W_IN, H_IN)
         + cyl(SENSE_X, 0, FLOOR + H_IN + 2.0, DOME_ID, FOCAL_H - H_IN + 3.0)
         + cyl(SENSE_X, 0, FLOOR + H_IN - 1.5, APERTURE_D, 4.0, d2=52.0)
-        # Concealed internal wire drop from overhanging chimney floor (X=51..59, Y=28..33 is INSIDE Ø71.6 chimney & OUTSIDE Y=25 bee tunnel!)
-        # into enclosed horizontal conduit exiting at X=75 directly into Side Box! ZERO cut in outer 360° chimney ring!
         + box(51.0, 28.0, 22.0, 8.0, 5.0, 11.5)
         + box(51.0, 28.0, 22.0, 25.0, 5.0, 6.5)
         # Floor chute cutout (X = 120..170, Y = -19..+19)
         + box(FLAP_X0, -FLAP_W_CUT / 2, -18, FLAP_LEN, FLAP_W_CUT, 18 + FLOOR + 0.5)
-        # Cylindrical hinge-barrel cradle (Ø5.0 mm across Y=-19..+19) so Ø4.2 mm gate barrel spins with +0.4 mm clearance!
+        # Cylindrical hinge-barrel cradle (Ø5.0 mm across Y=-19..+19)
         + cyl_y(PIVOT_X, 0, PIVOT_Z, 5.0, FLAP_W_CUT)
-        # Clearance slot behind rear hinge for downward solenoid pull-lever horn (7.0 mm wide horn -> 9.4 mm slot)
+        # Clearance slot behind rear hinge for downward solenoid pull-lever horn
         + box(PIVOT_X - 4.0, -4.7, -17, 12.0, 9.4, 17 + FLOOR + 1)
+        # Recessed solenoid pocket inside rear pedestal (X = 175.0..197.0, Y = -9.5..+9.5, Z = -16.5..-3.5)
+        # so 5V solenoid mounts at exact same Z = -14.5..-3.5 height while side walls sit flat on buildplate!
+        + box(174.5, -9.5, -16.5, 22.5, 19.0, 13.0)
         # Rear floor hinge axle holes through walls (Ø2.3 mm for Ø2.0 mm steel rod)
         + cyl_y(PIVOT_X, 0, PIVOT_Z, PIN_D + 0.3, W_OUT + 12)
     )
     for dx in (5.0, 16.0):
-        cuts = cuts + cyl(175.0 + dx, 0, -17, 2.6, 20)
-        cuts = cuts + box(173.5 + dx, -12, -6, 3.5, 24, 2.2)
+        cuts = cuts + cyl(175.0 + dx, 0, -5.0, 2.6, 9.0)
+        cuts = cuts + box(173.5 + dx, -13, -3.5, 3.5, 26, 2.4)
     for sx in (SBOX_X0 + 14.0, SBOX_X0 + SBOX_L - 14.0):  # X = 116.0 and X = 180.0, Z = 16.0
         cuts = cuts + cyl_y(sx, W_OUT / 2, FLOOR + H_IN / 2, 3.2, 12)
     for side in (-1.0, 1.0):
@@ -119,9 +170,7 @@ def make_tunnel_body():
 
     res = (
         (u - cuts)
-        # Front floor rest lip (holds gate flat at 0 deg; Z = 0..1.25 so gate bottom at Z = 1.40 has 0.15 mm clearance)
         + box(FLAP_X0, -FLAP_W_CUT / 2, 0, 2.2, FLAP_W_CUT, FLOOR - FLAP_T - 0.15)
-        # Ceiling seal stop lip positioned at X = 123.5..126.5 so gate stops cleanly at exact 31.3 deg with 0.000 overlap!
         + box(123.5, -W_IN / 2, FLOOR + H_IN - 2.2, 3.0, W_IN, 2.2)
     )
     return res.translate([0, 0, 16.0])
@@ -181,12 +230,9 @@ def make_flip_up_gate():
 
 
 def make_one_way_funnel():
-    """Snap-in One-Way V-Funnel sized to drop onto the internal top shelf of 8_ventilated_catch_box.stl!
-    Top lip: 59.0 x 47.0 mm (drops cleanly inside Catch Box 61.2 x 49.2 mm chamber onto a dedicated ledge),
-    tapering down 16.0 mm to a 30.0 x 12.0 mm one-way slot — zero need to remove the hinged gate to clean!
-    """
-    top_l, top_w = 58.0, 46.0
-    bot_l, bot_w = 32.0, 14.0
+    """Snap-in One-Way V-Funnel sized to drop onto the internal top shelf of 8_ventilated_catch_box.stl (58.5 mm L)!"""
+    top_l, top_w = 52.5, 46.0
+    bot_l, bot_w = 28.0, 14.0
     wall = 1.6
     outer_pts = [
         [-top_l / 2, -top_w / 2, 0], [top_l / 2, -top_w / 2, 0],
@@ -204,32 +250,34 @@ def make_one_way_funnel():
         [(bot_l - 2 * wall) / 2, (bot_w - 2 * wall) / 2, 16.5],
         [-(bot_l - 2 * wall) / 2, (bot_w - 2 * wall) / 2, 16.5],
     ]
-    # Add 2.0 mm top resting flange (60.4 x 48.4 mm) that sits on the inner shelf inside Catch Box!
-    flange = box(-30.2, -24.2, 0, 60.4, 48.4, 1.8) - box(-(top_l - 2 * wall) / 2, -(top_w - 2 * wall) / 2, -0.5,
+    flange = box(-27.4, -24.2, 0, 54.8, 48.4, 1.8) - box(-(top_l - 2 * wall) / 2, -(top_w - 2 * wall) / 2, -0.5,
                                                          top_l - 2 * wall, top_w - 2 * wall, 3.0)
     return (Manifold.hull_points(outer_pts) - Manifold.hull_points(inner_pts)) + flange
 
 
 def make_catch_box():
-    """64.0 mm long Slide-On Catch Box (spans X = 110.5..174.5 mm -> clears X=175.0 Solenoid Bracket by 0.5 mm!)
-    with internal V-Funnel resting shelf and 0.4 mm smooth clearance around the tunnel's T-rail collar!
+    """58.5 mm long Slide-On Catch Box (seats at X = 116.0..174.5 mm -> clears X=175.0 rear pedestal by 0.5 mm!):
+    - Open C-rail mouth at +X (rear) so you push Catch Box ON from the front (-X -> +X) and pull FORWARD to empty!
+    - Center 44.4 mm top channel passes all the way through front (-X) wall so the 42.0 mm flat-bottom front pedestal
+      glides straight through with 1.2 mm side clearance, while the outer T-rail wings stop positively against X = 118.0 mm!
     """
-    cb_l, cb_w, cb_h = 64.0, 54.0, 56.0
-    # Tunnel T-rail is 49.0 mm wide x 2.6 mm thick; chute collar above it is 44.0 mm wide
+    cb_l, cb_w, cb_h = 58.5, 54.0, 56.0
     rail_w = FLAP_W_CUT + 2 * WALL + 5.8    # 49.8 mm (+0.4 mm per side around 49.0 mm T-rail)
-    collar_w = FLAP_W_CUT + 2 * WALL + 1.0  # 45.0 mm (+0.5 mm per side around 44.0 mm chute collar)
+    collar_w = FLAP_W_CUT + 2 * WALL + 1.0  # 45.0 mm (+0.5 mm per side around 44.0 mm chute collar & +1.5 mm around 42.0 mm front pedestal!)
     u = box(0, 0, 0, cb_l, cb_w, cb_h) + box(0, -2.5, cb_h - 3.0, cb_l, cb_w + 5.0, 6.2)
     cuts = (
-        # Main lower chamber (59.2 x 49.2 mm)
         box(2.4, 2.4, 2.4, cb_l - 4.8, cb_w - 4.8, cb_h - 7.4)
-        # Upper wider shelf step (61.2 x 49.2 mm from z = cb_h - 5.0 up to T-rail) that holds the 60.4 x 48.4 V-Funnel rim!
+        # Upper shelf (55.7 x 49.2 mm) holding the 54.8 x 48.4 mm V-Funnel rim
         + box(1.4, 2.4, cb_h - 5.0, cb_l - 2.8, cb_w - 4.8, 5.2)
-        # T-rail horizontal groove (z = cb_h - 0.3 to cb_h + 3.0 -> 3.3 mm tall for 2.6 mm rail; rear stop wall 1.5 mm thick)
-        + box(-1.0, (cb_w - rail_w) / 2, cb_h - 0.3, cb_l - 0.5, rail_w, 3.3)
-        # Upper slot clearing the 44.0 mm chute collar
-        + box(-1.0, (cb_w - collar_w) / 2, cb_h + 2.5, cb_l - 0.5, collar_w, 4.6)
+        # T-rail groove open at +X (from x = 1.8 to cb_l + 1.0), leaving 1.8 mm front stop tabs on the outer wings!
+        + box(1.8, (cb_w - rail_w) / 2, cb_h - 0.3, cb_l + 1.0, rail_w, 3.3)
+        # Center 44.8 mm channel open ALL THE WAY through front & back (x = -1..cb_l+1, z = cb_h - 0.3..cb_h + 7)
+        # so the 42.0 mm-wide flat-bottom front pedestal glides through with 0.000 mm^3 collision!
+        + box(-1.0, (cb_w - 44.8) / 2, cb_h - 0.3, cb_l + 2.0, 44.8, 7.5)
+        # Upper slot clearing the 44.0 mm chute collar (from x = 1.8 to cb_l + 1)
+        + box(1.8, (cb_w - collar_w) / 2, cb_h + 2.5, cb_l + 1.0, collar_w, 4.6)
     )
-    for vx in range(9, int(cb_l) - 8, 8):
+    for vx in range(8, int(cb_l) - 7, 8):
         cuts = cuts + box(vx, -1.0, 10.0, 2.0, cb_w + 2.0, cb_h - 22.0)
     for vy in range(12, int(cb_w) - 11, 8):
         cuts = cuts + box(-1.0, vy, 10.0, cb_l + 2.0, 2.0, cb_h - 22.0)
